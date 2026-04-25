@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Little Lemon – Speisekarte</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root { --ll-green: #1a2a0a; --ll-lime: #d4f020; }
+
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f8f9f4; }
+
+    /* ── Navbar ── */
+    .ll-navbar { background: var(--ll-green); }
+    .ll-navbar .navbar-brand { color: var(--ll-lime) !important; font-weight: 700; font-size: 1.35rem; }
+    .ll-navbar .nav-link { color: rgba(255,255,255,.82) !important; }
+    .ll-navbar .nav-link:hover { color: var(--ll-lime) !important; }
+    .ll-navbar .btn-lime { background: var(--ll-lime); color: var(--ll-green); font-weight: 600; border: none; border-radius: 4px; }
+    .ll-navbar .btn-lime:hover { filter: brightness(1.08); }
+    .ll-navbar .btn-outline-lime { border: 1.5px solid var(--ll-lime); color: var(--ll-lime); background: transparent; font-weight: 600; border-radius: 4px; }
+    .ll-navbar .btn-outline-lime:hover { background: var(--ll-lime); color: var(--ll-green); }
+    .ll-navbar .username-badge { color: var(--ll-lime); font-weight: 600; }
+
+    /* ── Page header ── */
+    .page-header {
+      background: linear-gradient(135deg, var(--ll-green) 0%, #2e4a12 100%);
+      color: #fff; padding: 3.5rem 0 2.5rem;
+    }
+    .page-header h1 { font-weight: 800; }
+    .page-header span { color: var(--ll-lime); }
+
+    /* ── Category section ── */
+    .cat-title {
+      font-size: 1.6rem; font-weight: 700; color: var(--ll-green);
+      padding-bottom: 8px; margin-bottom: 1.5rem;
+      border-bottom: 3px solid var(--ll-lime);
+      display: inline-block;
+    }
+
+    /* ── Gallery ── */
+    .gallery-wrap { position: relative; }
+    .gallery {
+      display: flex; gap: 1rem;
+      overflow-x: auto; scroll-behavior: smooth;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .gallery::-webkit-scrollbar { display: none; }
+
+    .gallery-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      z-index: 10; width: 38px; height: 38px;
+      border-radius: 50%; border: none;
+      background: var(--ll-green); color: var(--ll-lime);
+      font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+      transition: background .2s;
+    }
+    .gallery-btn:hover { background: #2e4a12; }
+    .gallery-btn.prev { left: -18px; }
+    .gallery-btn.next { right: -18px; }
+
+    /* ── Menu card ── */
+    .menu-card {
+      min-width: 260px; max-width: 260px;
+      border: none; border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.09);
+      overflow: hidden; flex-shrink: 0;
+      background: #fff;
+      display: flex; flex-direction: column;
+    }
+    .card-img-placeholder {
+      height: 160px; display: flex; align-items: center;
+      justify-content: center; font-size: 3.5rem;
+    }
+    .menu-card .card-body { flex: 1; display: flex; flex-direction: column; padding: 1rem; }
+    .menu-card .card-title { font-weight: 700; font-size: 1rem; color: var(--ll-green); margin-bottom: 4px; }
+    .menu-card .price { color: #444; font-weight: 600; font-size: 1.05rem; }
+    .badge-featured {
+      background: var(--ll-lime); color: var(--ll-green);
+      font-size: .7rem; font-weight: 700; border-radius: 4px;
+      padding: 2px 7px; letter-spacing: .5px;
+    }
+    .btn-cart {
+      background: var(--ll-green); color: var(--ll-lime);
+      border: none; border-radius: 6px; font-weight: 600;
+      padding: 7px 0; margin-top: auto;
+      transition: background .2s;
+    }
+    .btn-cart:hover { background: #2e4a12; color: var(--ll-lime); }
+
+    /* ── Toast ── */
+    .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; }
+
+    /* ── Footer ── */
+    .ll-footer { background: var(--ll-green); color: rgba(255,255,255,.75); }
+    .ll-footer h6 { color: var(--ll-lime); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-size: .85rem; }
+    .ll-footer a { color: rgba(255,255,255,.65); text-decoration: none; }
+    .ll-footer a:hover { color: var(--ll-lime); }
+    .ll-footer .brand { color: var(--ll-lime); font-weight: 800; font-size: 1.3rem; }
+    .ll-footer hr { border-color: rgba(255,255,255,.12); }
+    .ll-footer .copy { color: rgba(255,255,255,.4); font-size: .8rem; }
+
+    /* Category gradient palettes */
+    .grad-0 { background: linear-gradient(135deg,#2e4a12,#4a7c20); }
+    .grad-1 { background: linear-gradient(135deg,#1a2a6c,#2d5a8e); }
+    .grad-2 { background: linear-gradient(135deg,#5c2a00,#a04810); }
+    .grad-3 { background: linear-gradient(135deg,#1a6c2e,#2a8e50); }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar navbar-expand-lg ll-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="/home/">🍋 Little Lemon</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="/home/">Home</a></li>
+        <li class="nav-item"><a class="nav-link active" href="/menu/">Speisekarte</a></li>
+        <li class="nav-item"><a class="nav-link" href="/reservation/">Reservierung</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2" id="navAuth"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Page Header ── -->
+<div class="page-header">
+  <div class="container">
+    <h1>Unsere <span>Speisekarte</span></h1>
+    <p class="mt-2 mb-0" style="color:rgba(255,255,255,.7)">Frische mediterrane Gerichte — für jeden Geschmack etwas dabei.</p>
+  </div>
+</div>
+
+<!-- ── Menu Content ── -->
+<div class="container py-5" id="menuContent">
+  <div class="text-center py-5">
+    <div class="spinner-border" style="color:var(--ll-green)" role="status"></div>
+    <p class="mt-3 text-muted">Speisekarte wird geladen…</p>
+  </div>
+</div>
+
+<!-- ── Toast container ── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ── Footer ── -->
+<footer class="ll-footer pt-5 pb-3 mt-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="brand mb-2">🍋 Little Lemon</div>
+        <p>Authentische mediterrane Küche in Ihrer Stadt.</p>
+      </div>
+      <div class="col-md-4">
+        <h6>Adresse &amp; Kontakt</h6>
+        <p><i class="fa-solid fa-location-dot me-2"></i>Limoni-Straße 42, 80331 München</p>
+        <p><i class="fa-solid fa-phone me-2"></i>+49 89 123 456 78</p>
+        <p><i class="fa-solid fa-envelope me-2"></i><a href="mailto:info@littlelemon.de">info@littlelemon.de</a></p>
+      </div>
+      <div class="col-md-4">
+        <h6>Öffnungszeiten</h6>
+        <p>Mo–Fr: 11:00 – 22:00 Uhr</p>
+        <p>Sa–So: 10:00 – 23:00 Uhr</p>
+      </div>
+    </div>
+    <hr class="my-4">
+    <p class="copy text-center">&copy; 2026 Little Lemon Restaurant. Alle Rechte vorbehalten.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function() {
+  // ── Navbar auth ──
+  const token = localStorage.getItem('ll_token');
+  const username = localStorage.getItem('ll_username');
+  const navAuth = document.getElementById('navAuth');
+  if (token && username) {
+    navAuth.innerHTML = `
+      <span class="username-badge me-2"><i class="fa-solid fa-user me-1"></i>${username}</span>
+      <a href="/cart-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-cart-shopping me-1"></i>Cart</a>
+      <a href="/orders-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-box me-1"></i>Meine Bestellungen</a>
+      <button class="btn btn-lime btn-sm" id="logoutBtn"><i class="fa-solid fa-right-from-bracket me-1"></i>Logout</button>
+    `;
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+      fetch('/auth/token/logout/', {
+        method: 'POST',
+        headers: { 'Authorization': 'Token ' + token, 'Content-Type': 'application/json' }
+      }).finally(function() {
+        localStorage.removeItem('ll_token');
+        localStorage.removeItem('ll_username');
+        window.location.href = '/home/';
+      });
+    });
+  } else {
+    navAuth.innerHTML = `
+      <a href="/login-page/" class="btn btn-outline-lime btn-sm">Login</a>
+      <a href="/register-page/" class="btn btn-lime btn-sm">Registrieren</a>
+    `;
+  }
+
+  // ── Toast helper ──
+  function showToast(msg, success) {
+    const tc = document.getElementById('toastContainer');
+    const id = 'toast-' + Date.now();
+    tc.insertAdjacentHTML('beforeend', `
+      <div id="${id}" class="toast align-items-center text-white border-0" role="alert"
+           style="background:${success ? 'var(--ll-green)' : '#c0392b'}">
+        <div class="d-flex">
+          <div class="toast-body">${msg}</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+      </div>
+    `);
+    const el = document.getElementById(id);
+    const t = new bootstrap.Toast(el, {delay: 3000});
+    t.show();
+    el.addEventListener('hidden.bs.toast', () => el.remove());
+  }
+
+  // ── Category emoji / icon ──
+  const catEmoji = {'Vorspeisen':'🥗','Hauptgänge':'🍝','Desserts':'🍮','Vegane Speisen':'🥦'};
+  const gradClass = ['grad-0','grad-1','grad-2','grad-3'];
+
+  // ── Add to cart ──
+  function addToCart(itemId, itemTitle) {
+    if (!token) {
+      window.location.href = '/login-page/';
+      return;
+    }
+    fetch('/api/cart/menu-items', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Token ' + token,
+      },
+      body: JSON.stringify({ menuitem_id: itemId, quantity: 1 }),
+    })
+    .then(r => {
+      if (r.ok) showToast('<i class="fa-solid fa-check me-2"></i>„' + itemTitle + '" zum Warenkorb hinzugefügt', true);
+      else r.json().then(d => showToast('Fehler: ' + (d.detail || JSON.stringify(d)), false));
+    })
+    .catch(() => showToast('Verbindungsfehler', false));
+  }
+
+  // ── Render category section ──
+  function renderCategory(cat, items, idx) {
+    const emoji = catEmoji[cat] || '🍽';
+    const grad = gradClass[idx % gradClass.length];
+
+    const cards = items.map(item => `
+      <div class="menu-card">
+        <div class="card-img-placeholder ${grad}">${emoji}</div>
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-1">
+            <h6 class="card-title mb-0">${item.title}</h6>
+            ${item.featured ? '<span class="badge-featured">⭐ Featured</span>' : ''}
+          </div>
+          <div class="price mb-3">€${parseFloat(item.price).toFixed(2)}</div>
+          <button class="btn btn-cart w-100"
+                  onclick="addToCart(${item.id}, '${item.title.replace(/'/g, "\\'")}')">
+            <i class="fa-solid fa-cart-plus me-1"></i>In den Warenkorb
+          </button>
+        </div>
+      </div>
+    `).join('');
+
+    const secId = 'gallery-' + idx;
+    return `
+      <section class="mb-5">
+        <h2 class="cat-title">${emoji} ${cat}</h2>
+        <div class="gallery-wrap">
+          <button class="gallery-btn prev" onclick="scrollGallery('${secId}',-1)"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="gallery" id="${secId}">${cards}</div>
+          <button class="gallery-btn next" onclick="scrollGallery('${secId}',1)"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </section>
+    `;
+  }
+
+  // ── Gallery scroll ──
+  window.scrollGallery = function(id, dir) {
+    const el = document.getElementById(id);
+    if (el) el.scrollBy({ left: dir * 560, behavior: 'smooth' });
+  };
+
+  window.addToCart = addToCart;
+
+  // ── Load menu ──
+  async function loadMenu() {
+    const mc = document.getElementById('menuContent');
+    const authHeader = token ? { 'Authorization': 'Token ' + token } : {};
+
+    let categories;
+    try {
+      const res = await fetch('/api/categories', { headers: authHeader });
+      if (res.status === 401 || res.status === 403) {
+        mc.innerHTML = `
+          <div class="alert" style="background:var(--ll-green);color:#fff;border-radius:12px;" role="alert">
+            <i class="fa-solid fa-lock me-2"></i>
+            Bitte <a href="/login-page/" style="color:var(--ll-lime);font-weight:700;">einloggen</a>,
+            um die Speisekarte zu sehen.
+          </div>
+        `;
+        return;
+      }
+      categories = await res.json();
+    } catch {
+      mc.innerHTML = '<div class="alert alert-danger">Fehler beim Laden der Kategorien.</div>';
+      return;
+    }
+
+    let html = '';
+    let idx = 0;
+    for (const cat of categories) {
+      try {
+        const res = await fetch(`/api/menu-items?category=${encodeURIComponent(cat.title)}&perpage=50`, {
+          headers: authHeader,
+        });
+        if (!res.ok) continue;
+        const items = await res.json();
+        if (items.length > 0) {
+          html += renderCategory(cat.title, items, idx++);
+        }
+      } catch { /* skip */ }
+    }
+
+    mc.innerHTML = html || '<p class="text-muted">Keine Speisen gefunden.</p>';
+  }
+
+  loadMenu();
+})();
+</script>
+</body>
+</html>

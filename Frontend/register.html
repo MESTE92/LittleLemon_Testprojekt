@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Little Lemon – Registrieren</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root { --ll-green: #1a2a0a; --ll-lime: #d4f020; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, var(--ll-green) 0%, #2e4a12 100%);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+
+    .ll-navbar { background: rgba(0,0,0,.35); backdrop-filter: blur(6px); }
+    .ll-navbar .navbar-brand { color: var(--ll-lime) !important; font-weight: 700; font-size: 1.35rem; }
+    .ll-navbar .nav-link { color: rgba(255,255,255,.82) !important; }
+    .ll-navbar .nav-link:hover { color: var(--ll-lime) !important; }
+    .ll-navbar .btn-outline-lime { border: 1.5px solid var(--ll-lime); color: var(--ll-lime); background: transparent; font-weight: 600; border-radius: 4px; }
+    .ll-navbar .btn-outline-lime:hover { background: var(--ll-lime); color: var(--ll-green); }
+
+    .reg-wrap {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center;
+      padding: 3rem 1rem;
+    }
+
+    .reg-card {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(0,0,0,.25);
+      width: 100%; max-width: 440px;
+      padding: 2.5rem;
+    }
+
+    .reg-card .brand { color: var(--ll-lime); font-weight: 800; font-size: 2rem; }
+    .reg-card .brand-sub { color: var(--ll-green); font-size: 1.4rem; font-weight: 700; }
+
+    .form-label { font-weight: 600; color: var(--ll-green); }
+    .form-control:focus {
+      border-color: var(--ll-lime);
+      box-shadow: 0 0 0 .2rem rgba(212,240,32,.25);
+    }
+
+    .btn-register {
+      background: var(--ll-green); color: var(--ll-lime);
+      border: none; font-weight: 700; padding: .75rem;
+      border-radius: 8px; font-size: 1rem; width: 100%;
+      transition: background .2s;
+    }
+    .btn-register:hover { background: #2e4a12; color: var(--ll-lime); }
+
+    .link-login { color: var(--ll-green); font-weight: 600; }
+    .link-login:hover { color: #2e4a12; }
+    .divider { color: #aaa; font-size: .9rem; }
+
+    .field-error { font-size: .82rem; color: #c0392b; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar navbar-expand-lg ll-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/home/">🍋 Little Lemon</a>
+    <div class="ms-auto">
+      <a href="/login-page/" class="btn btn-outline-lime btn-sm">Login</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Register Card ── -->
+<div class="reg-wrap">
+  <div class="reg-card">
+    <div class="text-center mb-4">
+      <div style="font-size:2.5rem">🍋</div>
+      <div><span class="brand">Little</span> <span class="brand-sub">Lemon</span></div>
+      <p class="text-muted mt-1 mb-0">Konto erstellen und loslegen</p>
+    </div>
+
+    <!-- Error alert -->
+    <div id="errorAlert" class="alert alert-danger mb-3" role="alert" style="display:none;border-radius:8px;"></div>
+
+    <form id="registerForm" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="regUsername"><i class="fa-solid fa-user me-1"></i>Benutzername</label>
+        <input type="text" class="form-control" id="regUsername" placeholder="Wählen Sie einen Benutzernamen" required autofocus>
+        <div class="field-error" id="errUsername"></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="regEmail"><i class="fa-solid fa-envelope me-1"></i>E-Mail-Adresse</label>
+        <input type="email" class="form-control" id="regEmail" placeholder="ihre@email.de" required>
+        <div class="field-error" id="errEmail"></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="regPassword"><i class="fa-solid fa-lock me-1"></i>Passwort</label>
+        <div class="input-group">
+          <input type="password" class="form-control" id="regPassword" placeholder="Mindestens 8 Zeichen" required>
+          <button class="btn btn-outline-secondary" type="button" id="togglePw" tabindex="-1">
+            <i class="fa-regular fa-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+        <div class="field-error" id="errPassword"></div>
+      </div>
+
+      <button type="submit" class="btn-register mb-3" id="regBtn">
+        <i class="fa-solid fa-user-plus me-2"></i>Jetzt registrieren
+      </button>
+    </form>
+
+    <div class="text-center divider">
+      Bereits ein Konto?
+      <a href="/login-page/" class="link-login">Anmelden</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function() {
+  // If already logged in, redirect
+  if (localStorage.getItem('ll_token')) {
+    window.location.href = '/home/';
+    return;
+  }
+
+  // Toggle password visibility
+  document.getElementById('togglePw').addEventListener('click', function() {
+    const pw = document.getElementById('regPassword');
+    const icon = document.getElementById('eyeIcon');
+    if (pw.type === 'password') {
+      pw.type = 'text';
+      icon.className = 'fa-regular fa-eye-slash';
+    } else {
+      pw.type = 'password';
+      icon.className = 'fa-regular fa-eye';
+    }
+  });
+
+  function clearErrors() {
+    ['errUsername','errEmail','errPassword'].forEach(id => {
+      document.getElementById(id).textContent = '';
+    });
+    const ea = document.getElementById('errorAlert');
+    ea.style.display = 'none';
+    ea.textContent = '';
+  }
+
+  document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    clearErrors();
+    const btn = document.getElementById('regBtn');
+
+    const username = document.getElementById('regUsername').value.trim();
+    const email    = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+
+    if (!username || !email || !password) {
+      document.getElementById('errorAlert').textContent = 'Bitte alle Felder ausfüllen.';
+      document.getElementById('errorAlert').style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Wird registriert…';
+
+    fetch('/auth/users/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password }),
+    })
+    .then(r => r.json().then(data => ({ ok: r.ok, data })))
+    .then(({ ok, data }) => {
+      if (ok) {
+        window.location.href = '/login-page/?registered=1';
+      } else {
+        // Show per-field errors
+        let hasFieldError = false;
+        if (data.username) {
+          document.getElementById('errUsername').textContent = data.username.join(', ');
+          hasFieldError = true;
+        }
+        if (data.email) {
+          document.getElementById('errEmail').textContent = data.email.join(', ');
+          hasFieldError = true;
+        }
+        if (data.password) {
+          document.getElementById('errPassword').textContent = data.password.join(', ');
+          hasFieldError = true;
+        }
+        if (!hasFieldError) {
+          const msg = data.detail || data.non_field_errors?.join(' ') || 'Registrierung fehlgeschlagen.';
+          document.getElementById('errorAlert').textContent = msg;
+          document.getElementById('errorAlert').style.display = 'block';
+        }
+      }
+    })
+    .catch(() => {
+      document.getElementById('errorAlert').textContent = 'Verbindungsfehler. Bitte versuchen Sie es erneut.';
+      document.getElementById('errorAlert').style.display = 'block';
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-user-plus me-2"></i>Jetzt registrieren';
+    });
+  });
+})();
+</script>
+</body>
+</html>

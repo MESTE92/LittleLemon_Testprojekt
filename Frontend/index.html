@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Little Lemon – Home</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --ll-green: #1a2a0a;
+      --ll-lime:  #d4f020;
+    }
+
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background:#f8f9f4; }
+
+    /* ── Navbar ── */
+    .ll-navbar { background: var(--ll-green); }
+    .ll-navbar .navbar-brand { color: var(--ll-lime) !important; font-weight: 700; font-size: 1.35rem; }
+    .ll-navbar .nav-link { color: rgba(255,255,255,.82) !important; }
+    .ll-navbar .nav-link:hover { color: var(--ll-lime) !important; }
+    .ll-navbar .btn-lime {
+      background: var(--ll-lime); color: var(--ll-green);
+      font-weight: 600; border: none; border-radius: 4px;
+    }
+    .ll-navbar .btn-lime:hover { filter: brightness(1.08); }
+    .ll-navbar .btn-outline-lime {
+      border: 1.5px solid var(--ll-lime); color: var(--ll-lime);
+      background: transparent; font-weight: 600; border-radius: 4px;
+    }
+    .ll-navbar .btn-outline-lime:hover { background: var(--ll-lime); color: var(--ll-green); }
+    .ll-navbar .username-badge {
+      color: var(--ll-lime); font-weight: 600;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, var(--ll-green) 0%, #2e4a12 60%, #3a5c18 100%);
+      min-height: 520px;
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: '🍋';
+      position: absolute; right: 6%; bottom: -20px;
+      font-size: 260px; opacity: .07; pointer-events: none;
+    }
+    .hero h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 800; color: #fff; }
+    .hero h1 span { color: var(--ll-lime); }
+    .hero .tagline { color: rgba(255,255,255,.75); font-size: 1.2rem; margin-bottom: 2rem; }
+    .hero .btn-lime { background: var(--ll-lime); color: var(--ll-green); font-weight: 700; border: none; }
+    .hero .btn-lime:hover { filter: brightness(1.08); }
+    .hero .btn-outline-lime { border: 2px solid var(--ll-lime); color: var(--ll-lime); background: transparent; font-weight: 700; }
+    .hero .btn-outline-lime:hover { background: var(--ll-lime); color: var(--ll-green); }
+
+    /* ── Feature cards ── */
+    .feature-icon { font-size: 2.5rem; color: var(--ll-lime); }
+    .card-feature { border: none; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+    .card-feature .card-body { padding: 2rem; }
+
+    /* ── Ueber uns ── */
+    .ueber-section { background: var(--ll-green); color: #fff; border-radius: 16px; }
+    .ueber-section .accent { color: var(--ll-lime); }
+
+    /* ── Footer ── */
+    .ll-footer { background: var(--ll-green); color: rgba(255,255,255,.75); }
+    .ll-footer h6 { color: var(--ll-lime); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-size: .85rem; }
+    .ll-footer a { color: rgba(255,255,255,.65); text-decoration: none; }
+    .ll-footer a:hover { color: var(--ll-lime); }
+    .ll-footer .brand { color: var(--ll-lime); font-weight: 800; font-size: 1.3rem; }
+    .ll-footer hr { border-color: rgba(255,255,255,.12); }
+    .ll-footer .copy { color: rgba(255,255,255,.4); font-size: .8rem; }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar navbar-expand-lg ll-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="/home/">🍋 Little Lemon</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link active" href="/home/">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="/menu/">Speisekarte</a></li>
+        <li class="nav-item"><a class="nav-link" href="/reservation/">Reservierung</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2" id="navAuth"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="container py-5">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <h1 class="mb-3">Willkommen bei<br><span>Little Lemon</span></h1>
+        <p class="tagline">Authentische mediterrane Küche — frisch, leidenschaftlich, unvergesslich.</p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="/menu/" class="btn btn-lime btn-lg px-4">
+            <i class="fa-solid fa-utensils me-2"></i>Speisekarte
+          </a>
+          <a href="/reservation/" class="btn btn-outline-lime btn-lg px-4">
+            <i class="fa-regular fa-calendar me-2"></i>Tisch reservieren
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Feature Cards ── -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card card-feature h-100">
+          <div class="card-body text-center">
+            <div class="feature-icon mb-3"><i class="fa-solid fa-leaf"></i></div>
+            <h5 class="fw-700">Frische Zutaten</h5>
+            <p class="text-muted">Wir beziehen täglich frische, saisonale Zutaten direkt von lokalen Bauernhöfen und mediterranen Lieferanten.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-feature h-100">
+          <div class="card-body text-center">
+            <div class="feature-icon mb-3"><i class="fa-solid fa-sun"></i></div>
+            <h5 class="fw-700">Mediterrane Küche</h5>
+            <p class="text-muted">Unsere Küche vereint die besten Aromen Italiens und des Mittelmeerraums — authentisch und voller Genuss.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-feature h-100">
+          <div class="card-body text-center">
+            <div class="feature-icon mb-3"><i class="fa-solid fa-calendar-check"></i></div>
+            <h5 class="fw-700">Online Reservierung</h5>
+            <p class="text-muted">Reservieren Sie bequem online Ihren Tisch — schnell, einfach und ohne Wartezeit.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Über uns ── -->
+<section class="py-5">
+  <div class="container">
+    <div class="ueber-section p-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+          <h2 class="fw-800 mb-3">Über <span class="accent">Little Lemon</span></h2>
+          <p class="mb-3">Little Lemon ist mehr als ein Restaurant — es ist ein Ort, an dem jedes Gericht eine Geschichte erzählt. Seit der Gründung durch Familie Rossi widmen wir uns der Kunst der mediterranen Küche.</p>
+          <p class="mb-4">Von handgemachter Pasta bis hin zu frischem Meeresfrüchte — jeder Teller wird mit Liebe und Hingabe zubereitet.</p>
+          <a href="/menu/" class="btn btn-lime px-4">
+            <i class="fa-solid fa-arrow-right me-2"></i>Zur Speisekarte
+          </a>
+        </div>
+        <div class="col-lg-6 text-center" style="font-size:8rem; opacity:.65;">🍋</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer class="ll-footer pt-5 pb-3 mt-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="brand mb-2">🍋 Little Lemon</div>
+        <p>Authentische mediterrane Küche in Ihrer Stadt. Frisch, leidenschaftlich, unvergesslich.</p>
+      </div>
+      <div class="col-md-4">
+        <h6>Adresse &amp; Kontakt</h6>
+        <p><i class="fa-solid fa-location-dot me-2"></i>Limoni-Straße 42, 80331 München</p>
+        <p><i class="fa-solid fa-phone me-2"></i>+49 89 123 456 78</p>
+        <p><i class="fa-solid fa-envelope me-2"></i><a href="mailto:info@littlelemon.de">info@littlelemon.de</a></p>
+      </div>
+      <div class="col-md-4">
+        <h6>Öffnungszeiten</h6>
+        <p>Mo–Fr: 11:00 – 22:00 Uhr</p>
+        <p>Sa–So: 10:00 – 23:00 Uhr</p>
+        <p>Küche schließt 30 Min. vor Betriebsschluss</p>
+      </div>
+    </div>
+    <hr class="my-4">
+    <p class="copy text-center">&copy; 2026 Little Lemon Restaurant. Alle Rechte vorbehalten.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  (function() {
+    const token = localStorage.getItem('ll_token');
+    const username = localStorage.getItem('ll_username');
+    const navAuth = document.getElementById('navAuth');
+    if (token && username) {
+      navAuth.innerHTML = `
+        <span class="username-badge me-2"><i class="fa-solid fa-user me-1"></i>${username}</span>
+        <a href="/cart-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-cart-shopping me-1"></i>Cart</a>
+        <a href="/orders-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-box me-1"></i>Meine Bestellungen</a>
+        <button class="btn btn-lime btn-sm" id="logoutBtn"><i class="fa-solid fa-right-from-bracket me-1"></i>Logout</button>
+      `;
+      document.getElementById('logoutBtn').addEventListener('click', function() {
+        fetch('/auth/token/logout/', {
+          method: 'POST',
+          headers: { 'Authorization': 'Token ' + token, 'Content-Type': 'application/json' }
+        }).finally(function() {
+          localStorage.removeItem('ll_token');
+          localStorage.removeItem('ll_username');
+          window.location.href = '/home/';
+        });
+      });
+    } else {
+      navAuth.innerHTML = `
+        <a href="/login-page/" class="btn btn-outline-lime btn-sm">Login</a>
+        <a href="/register-page/" class="btn btn-lime btn-sm">Registrieren</a>
+      `;
+    }
+  })();
+</script>
+</body>
+</html>

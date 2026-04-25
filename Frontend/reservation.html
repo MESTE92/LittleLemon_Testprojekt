@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Little Lemon – Tisch reservieren</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root { --ll-green: #1a2a0a; --ll-lime: #d4f020; }
+
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f8f9f4; }
+
+    .ll-navbar { background: var(--ll-green); }
+    .ll-navbar .navbar-brand { color: var(--ll-lime) !important; font-weight: 700; font-size: 1.35rem; }
+    .ll-navbar .nav-link { color: rgba(255,255,255,.82) !important; }
+    .ll-navbar .nav-link:hover { color: var(--ll-lime) !important; }
+    .ll-navbar .btn-lime { background: var(--ll-lime); color: var(--ll-green); font-weight: 600; border: none; border-radius: 4px; }
+    .ll-navbar .btn-lime:hover { filter: brightness(1.08); }
+    .ll-navbar .btn-outline-lime { border: 1.5px solid var(--ll-lime); color: var(--ll-lime); background: transparent; font-weight: 600; border-radius: 4px; }
+    .ll-navbar .btn-outline-lime:hover { background: var(--ll-lime); color: var(--ll-green); }
+    .ll-navbar .username-badge { color: var(--ll-lime); font-weight: 600; }
+
+    .page-header {
+      background: linear-gradient(135deg, var(--ll-green) 0%, #2e4a12 100%);
+      color: #fff; padding: 3.5rem 0 2.5rem;
+    }
+    .page-header h1 { font-weight: 800; }
+    .page-header span { color: var(--ll-lime); }
+
+    .res-card {
+      border: none; border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.1);
+      background: #fff;
+    }
+
+    .form-label { font-weight: 600; color: var(--ll-green); }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--ll-lime);
+      box-shadow: 0 0 0 .2rem rgba(212,240,32,.25);
+    }
+
+    .btn-submit {
+      background: var(--ll-green); color: var(--ll-lime);
+      border: none; font-weight: 700; padding: .75rem 2.5rem;
+      border-radius: 8px; font-size: 1.05rem;
+      transition: background .2s;
+    }
+    .btn-submit:hover { background: #2e4a12; color: var(--ll-lime); }
+
+    .seats-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--ll-green); color: var(--ll-lime);
+      border-radius: 8px; padding: 8px 16px;
+      font-weight: 700; font-size: .95rem;
+    }
+
+    .ll-footer { background: var(--ll-green); color: rgba(255,255,255,.75); }
+    .ll-footer h6 { color: var(--ll-lime); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-size: .85rem; }
+    .ll-footer a { color: rgba(255,255,255,.65); text-decoration: none; }
+    .ll-footer a:hover { color: var(--ll-lime); }
+    .ll-footer .brand { color: var(--ll-lime); font-weight: 800; font-size: 1.3rem; }
+    .ll-footer hr { border-color: rgba(255,255,255,.12); }
+    .ll-footer .copy { color: rgba(255,255,255,.4); font-size: .8rem; }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar navbar-expand-lg ll-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="/home/">🍋 Little Lemon</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="/home/">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="/menu/">Speisekarte</a></li>
+        <li class="nav-item"><a class="nav-link active" href="/reservation/">Reservierung</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2" id="navAuth"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Page Header ── -->
+<div class="page-header">
+  <div class="container">
+    <h1>Tisch <span>Reservieren</span></h1>
+    <p class="mt-2 mb-0" style="color:rgba(255,255,255,.7)">Sichern Sie sich Ihren Platz — schnell und unkompliziert.</p>
+  </div>
+</div>
+
+<!-- ── Reservation Form ── -->
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <!-- Success message (hidden initially) -->
+      <div id="successMsg" class="alert mb-4" role="alert"
+           style="display:none!important;background:var(--ll-green);color:#fff;border-radius:12px;border:none;">
+        <h5 class="mb-1"><i class="fa-solid fa-circle-check me-2" style="color:var(--ll-lime)"></i>Reservierung erfolgreich!</h5>
+        <p class="mb-0">Vielen Dank! Wir haben Ihre Reservierung erhalten und bestätigen diese in Kürze per E-Mail.</p>
+      </div>
+
+      <!-- Error alert -->
+      <div id="errorAlert" class="alert alert-danger mb-4" role="alert" style="display:none!important;border-radius:12px;"></div>
+
+      <div class="res-card p-4 p-md-5">
+        <h4 class="mb-4 fw-700" style="color:var(--ll-green)">
+          <i class="fa-regular fa-calendar-check me-2" style="color:var(--ll-lime)"></i>Ihre Reservierung
+        </h4>
+
+        <form id="reservationForm">
+          <div class="row g-3">
+            <!-- Name -->
+            <div class="col-md-6">
+              <label class="form-label" for="resName"><i class="fa-solid fa-user me-1"></i>Ihr Name</label>
+              <input type="text" class="form-control" id="resName" placeholder="Max Mustermann" required>
+            </div>
+            <!-- Email -->
+            <div class="col-md-6">
+              <label class="form-label" for="resEmail"><i class="fa-solid fa-envelope me-1"></i>E-Mail</label>
+              <input type="email" class="form-control" id="resEmail" placeholder="max@beispiel.de" required>
+            </div>
+            <!-- Phone -->
+            <div class="col-md-6">
+              <label class="form-label" for="resPhone"><i class="fa-solid fa-phone me-1"></i>Telefon</label>
+              <input type="tel" class="form-control" id="resPhone" placeholder="+49 89 123 456" required>
+            </div>
+            <!-- Guests -->
+            <div class="col-md-6">
+              <label class="form-label" for="resGuests"><i class="fa-solid fa-users me-1"></i>Anzahl Gäste</label>
+              <select class="form-select" id="resGuests" required>
+                <option value="">Bitte wählen…</option>
+                <option value="1">1 Person</option>
+                <option value="2">2 Personen</option>
+                <option value="3">3 Personen</option>
+                <option value="4">4 Personen</option>
+                <option value="5">5 Personen</option>
+                <option value="6">6 Personen</option>
+                <option value="7">7 Personen</option>
+                <option value="8">8 Personen</option>
+                <option value="9">9 Personen</option>
+                <option value="10">10 Personen</option>
+              </select>
+            </div>
+            <!-- Date -->
+            <div class="col-md-6">
+              <label class="form-label" for="resDate"><i class="fa-solid fa-calendar me-1"></i>Datum</label>
+              <input type="date" class="form-control" id="resDate" required>
+            </div>
+            <!-- Time -->
+            <div class="col-md-6">
+              <label class="form-label" for="resTime"><i class="fa-regular fa-clock me-1"></i>Uhrzeit</label>
+              <select class="form-select" id="resTime" required>
+                <option value="">Bitte wählen…</option>
+                <option value="11:00">11:00 Uhr</option>
+                <option value="12:00">12:00 Uhr</option>
+                <option value="13:00">13:00 Uhr</option>
+                <option value="14:00">14:00 Uhr</option>
+                <option value="17:00">17:00 Uhr</option>
+                <option value="18:00">18:00 Uhr</option>
+                <option value="19:00">19:00 Uhr</option>
+                <option value="20:00">20:00 Uhr</option>
+                <option value="21:00">21:00 Uhr</option>
+              </select>
+            </div>
+
+            <!-- Available seats indicator -->
+            <div class="col-12" id="seatsWrap" style="display:none">
+              <div class="seats-badge" id="seatsBadge">
+                <i class="fa-solid fa-chair"></i>
+                <span id="seatsText">Verfügbarkeit wird geprüft…</span>
+              </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="col-12">
+              <label class="form-label" for="resNotes"><i class="fa-solid fa-note-sticky me-1"></i>Anmerkungen (optional)</label>
+              <textarea class="form-control" id="resNotes" rows="3"
+                        placeholder="Allergien, besondere Wünsche, Anlass…"></textarea>
+            </div>
+
+            <!-- Submit -->
+            <div class="col-12 mt-2">
+              <button type="submit" class="btn btn-submit w-100" id="submitBtn">
+                <i class="fa-solid fa-calendar-check me-2"></i>Jetzt reservieren
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Footer ── -->
+<footer class="ll-footer pt-5 pb-3 mt-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="brand mb-2">🍋 Little Lemon</div>
+        <p>Authentische mediterrane Küche in Ihrer Stadt.</p>
+      </div>
+      <div class="col-md-4">
+        <h6>Adresse &amp; Kontakt</h6>
+        <p><i class="fa-solid fa-location-dot me-2"></i>Limoni-Straße 42, 80331 München</p>
+        <p><i class="fa-solid fa-phone me-2"></i>+49 89 123 456 78</p>
+        <p><i class="fa-solid fa-envelope me-2"></i><a href="mailto:info@littlelemon.de">info@littlelemon.de</a></p>
+      </div>
+      <div class="col-md-4">
+        <h6>Öffnungszeiten</h6>
+        <p>Mo–Fr: 11:00 – 22:00 Uhr</p>
+        <p>Sa–So: 10:00 – 23:00 Uhr</p>
+      </div>
+    </div>
+    <hr class="my-4">
+    <p class="copy text-center">&copy; 2026 Little Lemon Restaurant. Alle Rechte vorbehalten.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function() {
+  // ── Navbar auth ──
+  const token = localStorage.getItem('ll_token');
+  const username = localStorage.getItem('ll_username');
+  const navAuth = document.getElementById('navAuth');
+  if (token && username) {
+    navAuth.innerHTML = `
+      <span class="username-badge me-2"><i class="fa-solid fa-user me-1"></i>${username}</span>
+      <a href="/cart-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-cart-shopping me-1"></i>Cart</a>
+      <a href="/orders-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-box me-1"></i>Meine Bestellungen</a>
+      <button class="btn btn-lime btn-sm" id="logoutBtn"><i class="fa-solid fa-right-from-bracket me-1"></i>Logout</button>
+    `;
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+      fetch('/auth/token/logout/', {
+        method: 'POST',
+        headers: { 'Authorization': 'Token ' + token, 'Content-Type': 'application/json' }
+      }).finally(function() {
+        localStorage.removeItem('ll_token');
+        localStorage.removeItem('ll_username');
+        window.location.href = '/home/';
+      });
+    });
+  } else {
+    navAuth.innerHTML = `
+      <a href="/login-page/" class="btn btn-outline-lime btn-sm">Login</a>
+      <a href="/register-page/" class="btn btn-lime btn-sm">Registrieren</a>
+    `;
+  }
+
+  // ── Prefill from localStorage if logged in ──
+  if (username) {
+    const emailEl = document.getElementById('resEmail');
+    // Try to pre-fill name with username as a hint
+  }
+
+  // ── Min date = today ──
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('resDate').min = today;
+
+  // ── Seat availability check ──
+  let seatsTimeout = null;
+  function checkSeats() {
+    const date = document.getElementById('resDate').value;
+    const time = document.getElementById('resTime').value;
+    const wrap = document.getElementById('seatsWrap');
+    const badge = document.getElementById('seatsBadge');
+    const text = document.getElementById('seatsText');
+
+    if (!date || !time) { wrap.style.display = 'none'; return; }
+
+    wrap.style.display = 'block';
+    text.textContent = 'Verfügbarkeit wird geprüft…';
+
+    clearTimeout(seatsTimeout);
+    seatsTimeout = setTimeout(function() {
+      fetch(`/api/reservations/available-seats?date=${date}&time=${time}:00`)
+        .then(r => r.json())
+        .then(data => {
+          const avail = data.available_seats;
+          const total = data.total_seats || 100;
+          if (avail === 0) {
+            badge.style.background = '#c0392b';
+            text.textContent = `Keine Plätze mehr verfügbar für diesen Zeitslot`;
+          } else if (avail <= 10) {
+            badge.style.background = '#e67e22';
+            text.textContent = `Nur noch ${avail} von ${total} Plätzen verfügbar`;
+          } else {
+            badge.style.background = 'var(--ll-green)';
+            text.textContent = `${avail} von ${total} Plätzen verfügbar`;
+          }
+        })
+        .catch(() => { text.textContent = 'Verfügbarkeit konnte nicht geladen werden'; });
+    }, 400);
+  }
+
+  document.getElementById('resDate').addEventListener('change', checkSeats);
+  document.getElementById('resTime').addEventListener('change', checkSeats);
+
+  // ── Form submit ──
+  document.getElementById('reservationForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const errorAlert = document.getElementById('errorAlert');
+    const successMsg = document.getElementById('successMsg');
+
+    errorAlert.style.display = 'none';
+
+    const name   = document.getElementById('resName').value.trim();
+    const email  = document.getElementById('resEmail').value.trim();
+    const phone  = document.getElementById('resPhone').value.trim();
+    const date   = document.getElementById('resDate').value;
+    const time   = document.getElementById('resTime').value;
+    const guests = parseInt(document.getElementById('resGuests').value);
+    const notes  = document.getElementById('resNotes').value.trim();
+
+    if (!name || !email || !phone || !date || !time || !guests) {
+      errorAlert.textContent = 'Bitte füllen Sie alle Pflichtfelder aus.';
+      errorAlert.style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Wird gesendet…';
+
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = 'Token ' + token;
+
+    fetch('/api/reservations', {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({ name, email, phone, date, time: time + ':00', guests, notes }),
+    })
+    .then(r => r.json().then(data => ({ ok: r.ok, data })))
+    .then(({ ok, data }) => {
+      if (ok) {
+        document.getElementById('reservationForm').reset();
+        document.getElementById('seatsWrap').style.display = 'none';
+        successMsg.style.removeProperty('display');
+        successMsg.style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        let msg = '';
+        if (typeof data === 'object') {
+          msg = Object.entries(data).map(([k,v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' | ');
+        } else { msg = String(data); }
+        errorAlert.textContent = 'Fehler: ' + msg;
+        errorAlert.style.display = 'block';
+      }
+    })
+    .catch(() => {
+      errorAlert.textContent = 'Verbindungsfehler. Bitte versuchen Sie es erneut.';
+      errorAlert.style.display = 'block';
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-calendar-check me-2"></i>Jetzt reservieren';
+    });
+  });
+})();
+</script>
+</body>
+</html>

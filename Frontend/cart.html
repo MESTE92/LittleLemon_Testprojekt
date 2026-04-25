@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Little Lemon – Warenkorb</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root { --ll-green: #1a2a0a; --ll-lime: #d4f020; }
+
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f8f9f4; }
+
+    .ll-navbar { background: var(--ll-green); }
+    .ll-navbar .navbar-brand { color: var(--ll-lime) !important; font-weight: 700; font-size: 1.35rem; }
+    .ll-navbar .nav-link { color: rgba(255,255,255,.82) !important; }
+    .ll-navbar .nav-link:hover { color: var(--ll-lime) !important; }
+    .ll-navbar .btn-lime { background: var(--ll-lime); color: var(--ll-green); font-weight: 600; border: none; border-radius: 4px; }
+    .ll-navbar .btn-lime:hover { filter: brightness(1.08); }
+    .ll-navbar .btn-outline-lime { border: 1.5px solid var(--ll-lime); color: var(--ll-lime); background: transparent; font-weight: 600; border-radius: 4px; }
+    .ll-navbar .btn-outline-lime:hover { background: var(--ll-lime); color: var(--ll-green); }
+    .ll-navbar .username-badge { color: var(--ll-lime); font-weight: 600; }
+
+    .page-header {
+      background: linear-gradient(135deg, var(--ll-green) 0%, #2e4a12 100%);
+      color: #fff; padding: 3.5rem 0 2.5rem;
+    }
+    .page-header h1 { font-weight: 800; }
+    .page-header span { color: var(--ll-lime); }
+
+    .cart-card { border: none; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,.09); background: #fff; }
+
+    th { color: var(--ll-green); font-weight: 700; }
+
+    .total-row td { font-size: 1.15rem; font-weight: 700; color: var(--ll-green); }
+
+    .btn-clear {
+      background: transparent; border: 2px solid #c0392b; color: #c0392b;
+      font-weight: 600; border-radius: 8px; padding: .6rem 1.5rem;
+      transition: all .2s;
+    }
+    .btn-clear:hover { background: #c0392b; color: #fff; }
+
+    .btn-order {
+      background: var(--ll-green); color: var(--ll-lime);
+      border: none; font-weight: 700; border-radius: 8px; padding: .7rem 2rem;
+      font-size: 1rem; transition: background .2s;
+    }
+    .btn-order:hover { background: #2e4a12; color: var(--ll-lime); }
+
+    .empty-state { text-align: center; padding: 3rem; }
+    .empty-state .icon { font-size: 4rem; color: #ccc; }
+
+    .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; }
+
+    .ll-footer { background: var(--ll-green); color: rgba(255,255,255,.75); }
+    .ll-footer h6 { color: var(--ll-lime); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-size: .85rem; }
+    .ll-footer a { color: rgba(255,255,255,.65); text-decoration: none; }
+    .ll-footer a:hover { color: var(--ll-lime); }
+    .ll-footer .brand { color: var(--ll-lime); font-weight: 800; font-size: 1.3rem; }
+    .ll-footer hr { border-color: rgba(255,255,255,.12); }
+    .ll-footer .copy { color: rgba(255,255,255,.4); font-size: .8rem; }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar navbar-expand-lg ll-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="/home/">🍋 Little Lemon</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="/home/">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="/menu/">Speisekarte</a></li>
+        <li class="nav-item"><a class="nav-link" href="/reservation/">Reservierung</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2" id="navAuth"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Page Header ── -->
+<div class="page-header">
+  <div class="container">
+    <h1><i class="fa-solid fa-cart-shopping me-2"></i><span>Warenkorb</span></h1>
+    <p class="mt-2 mb-0" style="color:rgba(255,255,255,.7)">Ihre ausgewählten Gerichte auf einen Blick.</p>
+  </div>
+</div>
+
+<!-- ── Cart Content ── -->
+<div class="container py-5">
+  <div id="cartContent">
+    <div class="text-center py-5">
+      <div class="spinner-border" style="color:var(--ll-green)" role="status"></div>
+      <p class="mt-3 text-muted">Warenkorb wird geladen…</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast container ── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ── Footer ── -->
+<footer class="ll-footer pt-5 pb-3 mt-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="brand mb-2">🍋 Little Lemon</div>
+        <p>Authentische mediterrane Küche in Ihrer Stadt.</p>
+      </div>
+      <div class="col-md-4">
+        <h6>Adresse &amp; Kontakt</h6>
+        <p><i class="fa-solid fa-location-dot me-2"></i>Limoni-Straße 42, 80331 München</p>
+        <p><i class="fa-solid fa-phone me-2"></i>+49 89 123 456 78</p>
+        <p><i class="fa-solid fa-envelope me-2"></i><a href="mailto:info@littlelemon.de">info@littlelemon.de</a></p>
+      </div>
+      <div class="col-md-4">
+        <h6>Öffnungszeiten</h6>
+        <p>Mo–Fr: 11:00 – 22:00 Uhr</p>
+        <p>Sa–So: 10:00 – 23:00 Uhr</p>
+      </div>
+    </div>
+    <hr class="my-4">
+    <p class="copy text-center">&copy; 2026 Little Lemon Restaurant. Alle Rechte vorbehalten.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function() {
+  const token = localStorage.getItem('ll_token');
+  const username = localStorage.getItem('ll_username');
+
+  // Auth guard
+  if (!token) {
+    window.location.href = '/login-page/';
+    return;
+  }
+
+  // ── Navbar auth ──
+  const navAuth = document.getElementById('navAuth');
+  navAuth.innerHTML = `
+    <span class="username-badge me-2"><i class="fa-solid fa-user me-1"></i>${username}</span>
+    <a href="/cart-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-cart-shopping me-1"></i>Cart</a>
+    <a href="/orders-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-box me-1"></i>Meine Bestellungen</a>
+    <button class="btn btn-lime btn-sm" id="logoutBtn"><i class="fa-solid fa-right-from-bracket me-1"></i>Logout</button>
+  `;
+  document.getElementById('logoutBtn').addEventListener('click', function() {
+    fetch('/auth/token/logout/', {
+      method: 'POST',
+      headers: { 'Authorization': 'Token ' + token, 'Content-Type': 'application/json' }
+    }).finally(function() {
+      localStorage.removeItem('ll_token');
+      localStorage.removeItem('ll_username');
+      window.location.href = '/home/';
+    });
+  });
+
+  // ── Toast ──
+  function showToast(msg, success) {
+    const tc = document.getElementById('toastContainer');
+    const id = 'toast-' + Date.now();
+    tc.insertAdjacentHTML('beforeend', `
+      <div id="${id}" class="toast align-items-center text-white border-0" role="alert"
+           style="background:${success ? 'var(--ll-green)' : '#c0392b'}">
+        <div class="d-flex">
+          <div class="toast-body">${msg}</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+      </div>
+    `);
+    const el = document.getElementById(id);
+    const t = new bootstrap.Toast(el, {delay: 3500});
+    t.show();
+    el.addEventListener('hidden.bs.toast', () => el.remove());
+  }
+
+  const authHeaders = {
+    'Authorization': 'Token ' + token,
+    'Content-Type': 'application/json',
+  };
+
+  // ── Render cart ──
+  function renderCart(items) {
+    const cc = document.getElementById('cartContent');
+    if (!items || items.length === 0) {
+      cc.innerHTML = `
+        <div class="cart-card p-5">
+          <div class="empty-state">
+            <div class="icon mb-3"><i class="fa-solid fa-cart-shopping"></i></div>
+            <h4 class="text-muted">Ihr Warenkorb ist leer</h4>
+            <p class="text-muted">Entdecken Sie unsere Speisekarte und fügen Sie Gerichte hinzu.</p>
+            <a href="/menu/" class="btn btn-order mt-2"><i class="fa-solid fa-utensils me-2"></i>Zur Speisekarte</a>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    let total = 0;
+    const rows = items.map(item => {
+      total += parseFloat(item.price);
+      return `
+        <tr>
+          <td class="fw-600">${item.menuitem.title}</td>
+          <td>€${parseFloat(item.unit_price).toFixed(2)}</td>
+          <td>${item.quantity}</td>
+          <td class="fw-700">€${parseFloat(item.price).toFixed(2)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    cc.innerHTML = `
+      <div class="cart-card p-4">
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th><i class="fa-solid fa-utensils me-1"></i>Gericht</th>
+                <th>Einzelpreis</th>
+                <th>Menge</th>
+                <th>Gesamt</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td colspan="3" class="text-end pe-3">Gesamtbetrag:</td>
+                <td>€${total.toFixed(2)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+          <button class="btn-clear" id="clearBtn">
+            <i class="fa-solid fa-trash me-2"></i>Warenkorb leeren
+          </button>
+          <button class="btn-order" id="orderBtn">
+            <i class="fa-solid fa-check me-2"></i>Bestellung aufgeben (€${total.toFixed(2)})
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('clearBtn').addEventListener('click', clearCart);
+    document.getElementById('orderBtn').addEventListener('click', placeOrder);
+  }
+
+  // ── Load cart ──
+  function loadCart() {
+    fetch('/api/cart/menu-items', { headers: authHeaders })
+    .then(r => {
+      if (r.status === 401) { window.location.href = '/login-page/'; return; }
+      return r.json();
+    })
+    .then(data => { if (data) renderCart(data); })
+    .catch(() => {
+      document.getElementById('cartContent').innerHTML =
+        '<div class="alert alert-danger">Fehler beim Laden des Warenkorbs.</div>';
+    });
+  }
+
+  // ── Clear cart ──
+  function clearCart() {
+    if (!confirm('Warenkorb wirklich leeren?')) return;
+    fetch('/api/cart/menu-items', { method: 'DELETE', headers: authHeaders })
+    .then(r => {
+      if (r.ok) {
+        showToast('<i class="fa-solid fa-check me-2"></i>Warenkorb geleert', true);
+        loadCart();
+      } else {
+        showToast('Fehler beim Leeren des Warenkorbs', false);
+      }
+    });
+  }
+
+  // ── Place order ──
+  function placeOrder() {
+    const btn = document.getElementById('orderBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Bestellung wird aufgegeben…';
+
+    fetch('/api/orders', { method: 'POST', headers: authHeaders, body: JSON.stringify({}) })
+    .then(r => r.json().then(data => ({ ok: r.ok, data })))
+    .then(({ ok, data }) => {
+      if (ok) {
+        showToast('<i class="fa-solid fa-check me-2"></i>Bestellung erfolgreich aufgegeben!', true);
+        setTimeout(() => { window.location.href = '/orders-page/'; }, 1500);
+      } else {
+        const msg = data.message || data.detail || 'Fehler bei der Bestellung';
+        showToast('Fehler: ' + msg, false);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check me-2"></i>Bestellung aufgeben';
+      }
+    })
+    .catch(() => {
+      showToast('Verbindungsfehler', false);
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-check me-2"></i>Bestellung aufgeben';
+    });
+  }
+
+  loadCart();
+})();
+</script>
+</body>
+</html>

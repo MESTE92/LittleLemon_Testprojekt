@@ -1,0 +1,15 @@
+Superuser:
+  username: Steven
+  password: Admin1234!
+
+Manager:
+  username: manager1
+  password: Admin1234!
+
+Delivery crew:
+  username: delivery1
+  password: Admin1234!
+
+Customer:
+  username: customer1
+  password: Admin1234!
