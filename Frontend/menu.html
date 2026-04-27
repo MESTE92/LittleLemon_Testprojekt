@@ -248,14 +248,70 @@
     .catch(() => showToast('Verbindungsfehler', false));
   }
 
+  // ── Dish images (Unsplash, verified) ──
+  const ITEM_IMAGES = {
+    // ── Vorspeisen ──────────────────────────────────────────
+    "Bruschetta al Pomodoro":      "/static/Bilder/Vorspeisen/Bruschetta%20al%20Pomodoro.png",
+    "Carpaccio di Manzo":          "/static/Bilder/Vorspeisen/Carpaccio%20di%20Manzo.png",
+    "Insalata Caprese":            "/static/Bilder/Vorspeisen/Insalata%20Caprese.png",
+    "Polpo alla Griglia":          "/static/Bilder/Vorspeisen/Polpo%20alla%20Griglia.png",
+    "Zuppa di Pesce":              "/static/Bilder/Vorspeisen/Zuppa%20di%20Pesce.jpg",
+    // ── Hauptgänge ──────────────────────────────────────────
+    "Spaghetti alle Vongole":      "/static/Bilder/Hauptgerichte/Spaghetti%20alle%20Vongole.jpg",
+    "Risotto ai Funghi Porcini":   "/static/Bilder/Hauptgerichte/Risotto%20ai%20Funghi%20Porcini.jpg",
+    "Branzino al Forno":           "/static/Bilder/Hauptgerichte/Branzino%20al%20Forno.jpg",
+    "Ossobuco alla Milanese":      "/static/Bilder/Hauptgerichte/Ossobuco%20alla%20Milanese.jpg",
+    "Tagliata di Manzo":           "/static/Bilder/Hauptgerichte/Tagliata%20di%20Manzo.jpg",
+    "Penne all'Arrabbiata":        "/static/Bilder/Hauptgerichte/Penne%20all%27Arrabbiata.jpg",
+    "Lasagna della Nonna":         "/static/Bilder/Hauptgerichte/Lasagna%20della%20Nonna.jpg",
+    "Pollo al Limone":             "/static/Bilder/Hauptgerichte/Pollo%20al%20Limone.jpg",
+    "Saltimbocca alla Romana":     "/static/Bilder/Hauptgerichte/Saltimbocca%20alla%20Romana.jpg",
+    "Gnocchi al Gorgonzola":       "/static/Bilder/Hauptgerichte/Gnocchi%20al%20Gorgonzola.jpg",
+    "Linguine allo Scoglio":       "/static/Bilder/Hauptgerichte/Linguine%20allo%20Scoglio.jpg",
+    "Vitello Tonnato":             "/static/Bilder/Hauptgerichte/Vitello%20Tonnato.jpg",
+    "Agnello alla Griglia":        "/static/Bilder/Hauptgerichte/Agnello%20alla%20Griglia.jpg",
+    "Risotto al Nero di Seppia":   "/static/Bilder/Hauptgerichte/Risotto%20al%20Nero%20di%20Seppia.jpg",
+    "Fettuccine al Tartufo":       "/static/Bilder/Hauptgerichte/Fettuccine%20al%20Tartufo.jpg",
+    "Maiale al Rosmarino":         "/static/Bilder/Hauptgerichte/Maiale%20al%20Rosmarino.jpg",
+    "Salmone in Crosta":           "/static/Bilder/Hauptgerichte/Salmone%20in%20Crosta.jpg",
+    "Pappardelle al Cinghiale":    "/static/Bilder/Hauptgerichte/Pappardelle%20al%20Cinghiale.jpg",
+    "Bistecca alla Fiorentina":    "/static/Bilder/Hauptgerichte/Bistecca%20alla%20Fiorentina.jpg",
+    "Coda alla Vaccinara":         "/static/Bilder/Hauptgerichte/Coda%20alla%20Vaccinara.jpg",
+    // ── Desserts ────────────────────────────────────────────
+    "Tiramisù Classico":           "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=500&h=300&fit=crop&auto=format&q=80",
+    "Panna Cotta al Limone":       "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&h=300&fit=crop&auto=format&q=80",
+    "Cannoli Siciliani":           "https://images.unsplash.com/photo-1587314168485-3236d6710814?w=500&h=300&fit=crop&auto=format&q=80",
+    "Semifreddo al Pistacchio":    "https://images.unsplash.com/photo-1609167830220-7164aa360951?w=500&h=300&fit=crop&auto=format&q=80",
+    "Budino al Cioccolato":        "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500&h=300&fit=crop&auto=format&q=80",
+    // ── Vegane Speisen ──────────────────────────────────────
+    "Risotto agli Asparagi":       "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=500&h=300&fit=crop&auto=format&q=80",
+    "Pasta e Fagioli Vegan":       "https://images.unsplash.com/photo-1473093226795-af9932fe5856?w=500&h=300&fit=crop&auto=format&q=80",
+    "Melanzane alla Parmigiana":   "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=500&h=300&fit=crop&auto=format&q=80",
+    "Gnocchi al Pomodoro Fresco":  "https://images.unsplash.com/photo-1516100882582-96c3a05fe590?w=500&h=300&fit=crop&auto=format&q=80",
+    "Buddha Bowl Mediterranea":    "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&h=300&fit=crop&auto=format&q=80",
+    "Zucchine Ripiene di Quinoa":  "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=500&h=300&fit=crop&auto=format&q=80",
+    "Minestrone di Stagione":      "https://images.unsplash.com/photo-1547592180-85f173990554?w=500&h=300&fit=crop&auto=format&q=80",
+    "Involtini di Verza":          "https://images.unsplash.com/photo-1604604994333-f1b0e9471186?w=500&h=300&fit=crop&auto=format&q=80",
+    "Falafel alla Siciliana":      "https://images.unsplash.com/photo-1529059997568-3d847b1154f0?w=500&h=300&fit=crop&auto=format&q=80",
+    "Carpaccio di Barbabietola":   "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&h=300&fit=crop&auto=format&q=80",
+  };
+
   // ── Render category section ──
   function renderCategory(cat, items, idx) {
     const emoji = catEmoji[cat] || '🍽';
     const grad = gradClass[idx % gradClass.length];
 
-    const cards = items.map(item => `
+    const cards = items.map(item => {
+      const imgUrl = ITEM_IMAGES[item.title];
+      const imgHtml = imgUrl
+        ? `<img src="${imgUrl}" alt="${item.title}"
+               style="width:100%;height:180px;object-fit:cover;border-radius:12px 12px 0 0;"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+           <div class="card-img-placeholder ${grad}" style="display:none">${emoji}</div>`
+        : `<div class="card-img-placeholder ${grad}">${emoji}</div>`;
+      return `
       <div class="menu-card">
-        <div class="card-img-placeholder ${grad}">${emoji}</div>
+        ${imgHtml}
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-start mb-1">
             <h6 class="card-title mb-0">${item.title}</h6>
@@ -268,7 +324,7 @@
           </button>
         </div>
       </div>
-    `).join('');
+    `; }).join('');
 
     const secId = 'gallery-' + idx;
     return `
