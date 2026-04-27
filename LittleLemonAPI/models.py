@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
-from django.db.models import Sum
+from django.db.models import Sum, Q
+from django.utils import timezone
+from datetime import timedelta
 
 
 class Category(models.Model):
@@ -42,6 +44,7 @@ class Order(models.Model):
     status = models.BooleanField(db_index=True, default=False)
     total = models.DecimalField(max_digits=6, decimal_places=2)
     date = models.DateField(db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
 
     def __str__(self):
         return f"Order {self.id} by {self.user.username}"
@@ -84,7 +87,9 @@ class Reservation(models.Model):
 
     @classmethod
     def get_available_seats(cls, date, time):
-        booked = cls.objects.filter(
-            date=date, time=time, status__in=['pending', 'confirmed']
+        cutoff = timezone.now() - timedelta(hours=3)
+        booked = cls.objects.filter(date=date, time=time).filter(
+            Q(status='confirmed') |
+            Q(status='pending', created_at__gte=cutoff)
         ).aggregate(total=Sum('guests'))['total'] or 0
         return max(0, cls.TOTAL_SEATS - booked)

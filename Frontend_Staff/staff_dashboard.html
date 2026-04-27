@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Little Lemon – Staff Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --lav-50:  #f5f3ff;
+      --lav-100: #ede9fe;
+      --lav-200: #ddd6fe;
+      --lav-400: #a78bfa;
+      --lav-600: #7c3aed;
+      --lav-700: #6d28d9;
+      --lav-900: #1e1b4b;
+      --grad: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f8f7ff; color: var(--lav-900); }
+
+    /* ── Navbar ── */
+    .staff-nav {
+      background: #fff;
+      border-bottom: 2px solid var(--lav-100);
+      padding: 0 1.5rem;
+      height: 62px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(109,40,217,.07);
+    }
+    .nav-brand { font-weight: 800; font-size: 1.2rem; color: var(--lav-600); display: flex; align-items: center; gap: .5rem; }
+    .nav-right { display: flex; align-items: center; gap: .75rem; }
+    .role-badge {
+      background: var(--lav-100); color: var(--lav-700);
+      font-size: .72rem; font-weight: 700; padding: 3px 10px; border-radius: 50px;
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+    .nav-user { font-size: .9rem; color: var(--lav-900); font-weight: 600; }
+
+    /* ── Buttons ── */
+    .btn-primary-ll {
+      background: var(--grad); color: #fff; border: none;
+      border-radius: 50px; font-weight: 600; padding: 8px 20px; font-size: .88rem;
+      transition: opacity .2s; cursor: pointer;
+    }
+    .btn-primary-ll:hover { opacity: .88; color: #fff; }
+    .btn-outline-ll {
+      border: 1.5px solid var(--lav-400); color: var(--lav-600); background: #fff;
+      border-radius: 50px; font-weight: 600; padding: 7px 18px; font-size: .88rem;
+      transition: all .2s; cursor: pointer;
+    }
+    .btn-outline-ll:hover { background: var(--lav-100); }
+    .btn-sm-ll { padding: 5px 14px; font-size: .8rem; }
+    .btn-danger-ll {
+      background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;
+      border-radius: 50px; font-weight: 600; padding: 5px 14px; font-size: .8rem;
+      transition: all .2s; cursor: pointer;
+    }
+    .btn-danger-ll:hover { background: #fee2e2; }
+
+    /* ── Tabs ── */
+    .tab-bar { display: flex; gap: .5rem; margin: 1.5rem 0 1rem; }
+    .tab-btn {
+      padding: 9px 24px; border-radius: 50px; border: 1.5px solid var(--lav-200);
+      background: #fff; color: var(--lav-700); font-weight: 600; font-size: .9rem;
+      cursor: pointer; transition: all .2s;
+    }
+    .tab-btn.active { background: var(--grad); color: #fff; border-color: transparent; }
+    .tab-btn:hover:not(.active) { background: var(--lav-100); }
+
+    /* ── Filter bar ── */
+    .filter-bar {
+      background: #fff; border-radius: 16px; padding: 1rem 1.25rem;
+      box-shadow: 0 2px 10px rgba(109,40,217,.06);
+      display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end;
+      margin-bottom: 1.25rem;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; }
+    .filter-group label { font-size: .75rem; font-weight: 600; color: var(--lav-600); }
+    .filter-group select, .filter-group input[type="date"] {
+      border: 1.5px solid var(--lav-200); border-radius: 10px;
+      padding: 6px 12px; font-size: .85rem; color: var(--lav-900);
+      outline: none; background: #fff; min-width: 130px;
+    }
+    .filter-group select:focus, .filter-group input:focus { border-color: var(--lav-600); }
+
+    /* ── Table ── */
+    .table-card {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(109,40,217,.06); overflow: hidden;
+    }
+    .table { margin: 0; font-size: .875rem; }
+    .table thead th {
+      background: var(--lav-50); color: var(--lav-700); font-weight: 700;
+      border-bottom: 2px solid var(--lav-100); font-size: .78rem;
+      text-transform: uppercase; letter-spacing: .4px; padding: 12px 14px;
+    }
+    .table tbody tr { transition: background .15s; }
+    .table tbody tr:hover { background: var(--lav-50); }
+    .table td { padding: 11px 14px; vertical-align: middle; border-color: var(--lav-100); }
+
+    .badge-status {
+      border-radius: 50px; font-size: .72rem; font-weight: 700;
+      padding: 3px 10px; display: inline-block;
+    }
+    .badge-pending    { background: #fef9c3; color: #a16207; }
+    .badge-confirmed  { background: #dcfce7; color: #15803d; }
+    .badge-cancelled  { background: #fee2e2; color: #b91c1c; }
+    .badge-delivered  { background: #d1fae5; color: #065f46; }
+    .badge-open       { background: #fef3c7; color: #92400e; }
+    .badge-locked     { background: #f3f4f6; color: #6b7280; }
+
+    .lock-icon { color: #9ca3af; font-size: .75rem; margin-left: 4px; }
+
+    /* ── Modal ── */
+    .modal-content { border-radius: 16px; border: none; }
+    .modal-header { background: var(--lav-50); border-bottom: 1.5px solid var(--lav-100); border-radius: 16px 16px 0 0; padding: 1rem 1.5rem; }
+    .modal-title { color: var(--lav-700); font-weight: 700; }
+    .modal-body { padding: 1.5rem; }
+    .modal-footer { border-top: 1.5px solid var(--lav-100); padding: .75rem 1.5rem; }
+    .form-label { font-size: .82rem; font-weight: 600; color: var(--lav-600); }
+    .form-control, .form-select {
+      border: 1.5px solid var(--lav-200); border-radius: 10px; font-size: .9rem;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--lav-600); box-shadow: 0 0 0 3px rgba(124,58,237,.1);
+    }
+
+    /* ── PDF modal ── */
+    .pdf-section { border: 1.5px solid var(--lav-200); border-radius: 12px; padding: 1rem; margin-bottom: .75rem; }
+    .pdf-section h6 { color: var(--lav-700); font-weight: 700; font-size: .85rem; margin-bottom: .75rem; }
+
+    /* ── Empty state ── */
+    .empty-state { text-align: center; padding: 3rem 1rem; color: #9ca3af; }
+    .empty-state i { font-size: 2.5rem; margin-bottom: .75rem; opacity: .4; }
+
+    /* ── Spinner ── */
+    .spinner-lav { color: var(--lav-600); }
+
+    .page-wrapper { max-width: 1300px; margin: 0 auto; padding: 0 1.25rem 2rem; }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="staff-nav">
+  <div class="nav-brand"><span>🍋</span> Little Lemon <span class="role-badge" id="roleLabel">Staff</span></div>
+  <div class="nav-right">
+    <span class="nav-user"><i class="fa-solid fa-user me-1" style="color:var(--lav-400)"></i><span id="navUsername"></span></span>
+    <button class="btn-outline-ll btn-sm-ll" id="logoutBtn"><i class="fa-solid fa-right-from-bracket me-1"></i>Logout</button>
+  </div>
+</nav>
+
+<div class="page-wrapper pt-3">
+
+  <!-- ── Tabs ── -->
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tabOrders" onclick="switchTab('orders')">
+      <i class="fa-solid fa-box me-2"></i>Bestellungen
+    </button>
+    <button class="tab-btn" id="tabReservations" onclick="switchTab('reservations')">
+      <i class="fa-solid fa-calendar-check me-2"></i>Reservierungen
+    </button>
+  </div>
+
+  <!-- ── Orders Panel ── -->
+  <div id="panelOrders">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>Status</label>
+        <select id="orderStatusFilter" onchange="applyOrderFilters()">
+          <option value="">Alle</option>
+          <option value="open">Offen</option>
+          <option value="done">Abgeschlossen</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Von</label>
+        <input type="date" id="orderDateFrom" onchange="applyOrderFilters()">
+      </div>
+      <div class="filter-group">
+        <label>Bis</label>
+        <input type="date" id="orderDateTo" onchange="applyOrderFilters()">
+      </div>
+      <div class="filter-group">
+        <label>Sortierung</label>
+        <select id="orderSort" onchange="applyOrderFilters()">
+          <option value="desc">Neueste zuerst</option>
+          <option value="asc">Älteste zuerst</option>
+        </select>
+      </div>
+      <div class="filter-group" id="pdfOrderWrap" style="display:none">
+        <label>&nbsp;</label>
+        <button class="btn-primary-ll btn-sm-ll" onclick="openPdfModal('orders')">
+          <i class="fa-solid fa-file-pdf me-1"></i>PDF Export
+        </button>
+      </div>
+    </div>
+    <div class="table-card">
+      <div id="ordersBody" class="text-center py-5">
+        <div class="spinner-border spinner-lav" role="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Reservations Panel ── -->
+  <div id="panelReservations" style="display:none">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>Status</label>
+        <select id="resStatusFilter" onchange="applyResFilters()">
+          <option value="">Alle</option>
+          <option value="pending">Pending</option>
+          <option value="confirmed">Bestätigt</option>
+          <option value="cancelled">Storniert</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Datum von</label>
+        <input type="date" id="resDateFrom" onchange="applyResFilters()">
+      </div>
+      <div class="filter-group">
+        <label>Datum bis</label>
+        <input type="date" id="resDateTo" onchange="applyResFilters()">
+      </div>
+      <div class="filter-group">
+        <label>Sortierung</label>
+        <select id="resSort" onchange="applyResFilters()">
+          <option value="desc">Neuestes Datum zuerst</option>
+          <option value="asc">Ältestes Datum zuerst</option>
+        </select>
+      </div>
+      <div class="filter-group" id="pdfResWrap" style="display:none">
+        <label>&nbsp;</label>
+        <button class="btn-primary-ll btn-sm-ll" onclick="openPdfModal('reservations')">
+          <i class="fa-solid fa-file-pdf me-1"></i>PDF Export
+        </button>
+      </div>
+    </div>
+    <div class="table-card">
+      <div id="reservationsBody" class="text-center py-5">
+        <div class="spinner-border spinner-lav" role="status"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Order Modal ── -->
+<div class="modal fade" id="editOrderModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa-solid fa-pen me-2"></i>Bestellung bearbeiten</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="editOrderStatus">
+            <option value="0">Offen</option>
+            <option value="1">Abgeschlossen</option>
+          </select>
+        </div>
+        <div class="mb-3" id="editDeliveryCrewWrap">
+          <label class="form-label">Delivery Crew (Benutzer-ID)</label>
+          <select class="form-select" id="editDeliveryCrew">
+            <option value="">— Nicht zugewiesen —</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline-ll" data-bs-dismiss="modal">Abbrechen</button>
+        <button type="button" class="btn-primary-ll" id="saveOrderBtn">Speichern</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Reservation Modal ── -->
+<div class="modal fade" id="editResModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa-solid fa-calendar-pen me-2"></i>Reservierung bearbeiten</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" id="editResName">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Gäste</label>
+            <input type="number" class="form-control" id="editResGuests" min="1">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Datum</label>
+            <input type="date" class="form-control" id="editResDate">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Uhrzeit</label>
+            <input type="time" class="form-control" id="editResTime">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Status</label>
+            <select class="form-select" id="editResStatus">
+              <option value="pending">Pending</option>
+              <option value="confirmed">Bestätigt</option>
+              <option value="cancelled">Storniert</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Notizen</label>
+            <textarea class="form-control" id="editResNotes" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline-ll" data-bs-dismiss="modal">Abbrechen</button>
+        <button type="button" class="btn-primary-ll" id="saveResBtn">Speichern</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PDF Export Modal ── -->
+<div class="modal fade" id="pdfModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa-solid fa-file-pdf me-2"></i>PDF Export</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="pdf-section">
+          <h6 id="pdfTypeLabel">Bestellungen exportieren</h6>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">Von</label>
+              <input type="date" class="form-control" id="pdfFrom">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Bis</label>
+              <input type="date" class="form-control" id="pdfTo">
+            </div>
+          </div>
+        </div>
+        <p class="text-muted" style="font-size:.82rem">Wird als PDF heruntergeladen.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline-ll" data-bs-dismiss="modal">Abbrechen</button>
+        <button type="button" class="btn-primary-ll" id="generatePdfBtn">
+          <i class="fa-solid fa-download me-1"></i>Generieren
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function () {
+  const token = localStorage.getItem('staff_token');
+  const username = localStorage.getItem('staff_username');
+  const role = localStorage.getItem('staff_role');
+
+  // ── Auth guard ──
+  if (!token) { window.location.href = '/staff/'; return; }
+
+  document.getElementById('navUsername').textContent = username || '';
+  const roleMap = { admin: 'Admin', manager: 'Manager', delivery_crew: 'Mitarbeiter' };
+  document.getElementById('roleLabel').textContent = roleMap[role] || 'Staff';
+
+  const isManager = role === 'admin' || role === 'manager';
+  if (isManager) {
+    document.getElementById('pdfOrderWrap').style.display = 'flex';
+    document.getElementById('pdfResWrap').style.display = 'flex';
+  }
+  if (!isManager) {
+    document.getElementById('editDeliveryCrewWrap').style.display = 'none';
+  }
+
+  // ── Logout ──
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await fetch('/auth/token/logout/', {
+      method: 'POST', headers: { 'Authorization': 'Token ' + token }
+    }).catch(() => {});
+    localStorage.removeItem('staff_token');
+    localStorage.removeItem('staff_username');
+    localStorage.removeItem('staff_role');
+    window.location.href = '/staff/';
+  });
+
+  // ── Helpers ──
+  const h = { 'Authorization': 'Token ' + token, 'Content-Type': 'application/json' };
+
+  function isLocked(createdAt) {
+    if (!createdAt) return false;
+    return Date.now() - new Date(createdAt) > 3 * 60 * 60 * 1000;
+  }
+
+  function fmtDateTime(dt) {
+    if (!dt) return '–';
+    return new Date(dt).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+  }
+  function fmtDate(d) {
+    if (!d) return '–';
+    return new Date(d + 'T00:00').toLocaleDateString('de-DE');
+  }
+
+  function orderStatusBadge(s) {
+    return s
+      ? '<span class="badge-status badge-delivered">Abgeschlossen</span>'
+      : '<span class="badge-status badge-open">Offen</span>';
+  }
+  function resBadge(s) {
+    const map = { pending: 'badge-pending', confirmed: 'badge-confirmed', cancelled: 'badge-cancelled' };
+    const label = { pending: 'Pending', confirmed: 'Bestätigt', cancelled: 'Storniert' };
+    return `<span class="badge-status ${map[s] || ''}">${label[s] || s}</span>`;
+  }
+
+  // ── Tab switch ──
+  let currentTab = 'orders';
+  window.switchTab = function(tab) {
+    currentTab = tab;
+    document.getElementById('panelOrders').style.display = tab === 'orders' ? '' : 'none';
+    document.getElementById('panelReservations').style.display = tab === 'reservations' ? '' : 'none';
+    document.getElementById('tabOrders').classList.toggle('active', tab === 'orders');
+    document.getElementById('tabReservations').classList.toggle('active', tab === 'reservations');
+  };
+
+  // ════════════════════════════════════════════
+  // ORDERS
+  // ════════════════════════════════════════════
+  let allOrders = [];
+  let deliveryCrewList = [];
+
+  async function loadOrders() {
+    try {
+      const res = await fetch('/api/orders?perpage=1000', { headers: h });
+      allOrders = await res.json();
+    } catch { allOrders = []; }
+
+    if (isManager) {
+      try {
+        const cr = await fetch('/api/groups/delivery-crew/users', { headers: h });
+        deliveryCrewList = await cr.json();
+      } catch { deliveryCrewList = []; }
+    }
+    applyOrderFilters();
+  }
+
+  window.applyOrderFilters = function () {
+    const statusF = document.getElementById('orderStatusFilter').value;
+    const from    = document.getElementById('orderDateFrom').value;
+    const to      = document.getElementById('orderDateTo').value;
+    const sort    = document.getElementById('orderSort').value;
+
+    let data = [...allOrders];
+    if (statusF === 'open')  data = data.filter(o => !o.status);
+    if (statusF === 'done')  data = data.filter(o => o.status);
+    if (from) data = data.filter(o => (o.created_at || o.date) >= from);
+    if (to)   data = data.filter(o => (o.created_at || o.date) <= to + 'T23:59:59');
+    data.sort((a, b) => {
+      const ta = new Date(a.created_at || a.date), tb = new Date(b.created_at || b.date);
+      return sort === 'asc' ? ta - tb : tb - ta;
+    });
+    renderOrders(data);
+  };
+
+  function renderOrders(data) {
+    const el = document.getElementById('ordersBody');
+    if (!data.length) {
+      el.innerHTML = `<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>Keine Bestellungen gefunden.</p></div>`;
+      return;
+    }
+    el.innerHTML = `<div class="table-responsive">
+      <table class="table table-borderless">
+        <thead><tr>
+          <th>#</th><th>Kunde</th><th>Gesamt</th><th>Status</th>
+          <th>Delivery Crew</th><th>Erstellt am</th><th>Aktionen</th>
+        </tr></thead>
+        <tbody>${data.map(o => {
+          const locked = isLocked(o.created_at);
+          const lockIcon = locked ? '<i class="fa-solid fa-lock lock-icon" title="Gesperrt (>3h)"></i>' : '';
+          const crew = o.delivery_crew
+            ? (deliveryCrewList.find(u => u.id === o.delivery_crew)?.username || 'ID ' + o.delivery_crew)
+            : '–';
+          return `<tr>
+            <td><strong>#${o.id}</strong></td>
+            <td>${o.user?.username || '–'}</td>
+            <td>€${parseFloat(o.total).toFixed(2)}</td>
+            <td>${orderStatusBadge(o.status)} ${lockIcon}</td>
+            <td>${crew}</td>
+            <td>${fmtDateTime(o.created_at)}</td>
+            <td>
+              ${!locked ? `<button class="btn-outline-ll btn-sm-ll" onclick="openEditOrder(${o.id})">
+                <i class="fa-solid fa-pen"></i></button>` : ''}
+              <button class="btn-outline-ll btn-sm-ll ms-1" onclick="viewOrder(${o.id})">
+                <i class="fa-solid fa-eye"></i></button>
+            </td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>`;
+  }
+
+  // Edit Order
+  let editingOrderId = null;
+  window.openEditOrder = function (id) {
+    const o = allOrders.find(x => x.id === id);
+    if (!o) return;
+    editingOrderId = id;
+    document.getElementById('editOrderStatus').value = o.status ? '1' : '0';
+
+    // Fill delivery crew dropdown
+    const sel = document.getElementById('editDeliveryCrew');
+    sel.innerHTML = '<option value="">— Nicht zugewiesen —</option>';
+    deliveryCrewList.forEach(u => {
+      const opt = document.createElement('option');
+      opt.value = u.id; opt.textContent = u.username;
+      if (o.delivery_crew === u.id) opt.selected = true;
+      sel.appendChild(opt);
+    });
+
+    new bootstrap.Modal(document.getElementById('editOrderModal')).show();
+  };
+
+  document.getElementById('saveOrderBtn').addEventListener('click', async () => {
+    const body = { status: parseInt(document.getElementById('editOrderStatus').value) };
+    if (isManager) {
+      const crew = document.getElementById('editDeliveryCrew').value;
+      body.delivery_crew = crew ? parseInt(crew) : null;
+    }
+    try {
+      const res = await fetch(`/api/orders/${editingOrderId}`, {
+        method: 'PATCH', headers: h, body: JSON.stringify(body),
+      });
+      if (res.status === 403) {
+        const d = await res.json();
+        alert(d.message || 'Gesperrt.');
+      } else {
+        bootstrap.Modal.getInstance(document.getElementById('editOrderModal')).hide();
+        loadOrders();
+      }
+    } catch { alert('Fehler beim Speichern.'); }
+  });
+
+  window.viewOrder = function (id) {
+    const o = allOrders.find(x => x.id === id);
+    if (!o) return;
+    const items = (o.items || []).map(i => `• ${i.quantity}× ${i.menuitem.title} — €${parseFloat(i.price).toFixed(2)}`).join('\n');
+    alert(`Bestellung #${o.id}\nKunde: ${o.user?.username}\nGesamt: €${parseFloat(o.total).toFixed(2)}\nDatum: ${fmtDateTime(o.created_at)}\n\nPositionen:\n${items || '–'}`);
+  };
+
+  // ════════════════════════════════════════════
+  // RESERVATIONS
+  // ════════════════════════════════════════════
+  let allReservations = [];
+
+  async function loadReservations() {
+    try {
+      const res = await fetch('/api/reservations?perpage=1000', { headers: h });
+      allReservations = await res.json();
+    } catch { allReservations = []; }
+    applyResFilters();
+  }
+
+  window.applyResFilters = function () {
+    const statusF = document.getElementById('resStatusFilter').value;
+    const from    = document.getElementById('resDateFrom').value;
+    const to      = document.getElementById('resDateTo').value;
+    const sort    = document.getElementById('resSort').value;
+
+    let data = [...allReservations];
+    if (statusF) data = data.filter(r => r.status === statusF);
+    if (from) data = data.filter(r => r.date >= from);
+    if (to)   data = data.filter(r => r.date <= to);
+    data.sort((a, b) => sort === 'asc'
+      ? a.date.localeCompare(b.date) || a.time.localeCompare(b.time)
+      : b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
+    renderReservations(data);
+  };
+
+  function renderReservations(data) {
+    const el = document.getElementById('reservationsBody');
+    if (!data.length) {
+      el.innerHTML = `<div class="empty-state"><i class="fa-solid fa-calendar-xmark"></i><p>Keine Reservierungen gefunden.</p></div>`;
+      return;
+    }
+    el.innerHTML = `<div class="table-responsive">
+      <table class="table table-borderless">
+        <thead><tr>
+          <th>#</th><th>Name</th><th>Datum</th><th>Uhrzeit</th>
+          <th>Gäste</th><th>Status</th><th>Erstellt am</th><th>Aktionen</th>
+        </tr></thead>
+        <tbody>${data.map(r => {
+          const locked = isLocked(r.created_at);
+          const lockIcon = locked ? '<i class="fa-solid fa-lock lock-icon" title="Gesperrt (>3h)"></i>' : '';
+          const canEdit = isManager && !locked;
+          return `<tr>
+            <td><strong>#${r.id}</strong></td>
+            <td>${r.name}</td>
+            <td>${fmtDate(r.date)}</td>
+            <td>${r.time?.slice(0,5) || '–'}</td>
+            <td>${r.guests}</td>
+            <td>${resBadge(r.status)} ${lockIcon}</td>
+            <td>${fmtDateTime(r.created_at)}</td>
+            <td>
+              ${canEdit ? `<button class="btn-outline-ll btn-sm-ll" onclick="openEditRes(${r.id})">
+                <i class="fa-solid fa-pen"></i></button>` : ''}
+              <button class="btn-outline-ll btn-sm-ll ms-1" onclick="viewRes(${r.id})">
+                <i class="fa-solid fa-eye"></i></button>
+            </td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>`;
+  }
+
+  // Edit Reservation
+  let editingResId = null;
+  window.openEditRes = function (id) {
+    const r = allReservations.find(x => x.id === id);
+    if (!r) return;
+    editingResId = id;
+    document.getElementById('editResName').value    = r.name;
+    document.getElementById('editResGuests').value  = r.guests;
+    document.getElementById('editResDate').value    = r.date;
+    document.getElementById('editResTime').value    = r.time?.slice(0,5) || '';
+    document.getElementById('editResStatus').value  = r.status;
+    document.getElementById('editResNotes').value   = r.notes || '';
+    new bootstrap.Modal(document.getElementById('editResModal')).show();
+  };
+
+  document.getElementById('saveResBtn').addEventListener('click', async () => {
+    const body = {
+      name:   document.getElementById('editResName').value,
+      guests: parseInt(document.getElementById('editResGuests').value),
+      date:   document.getElementById('editResDate').value,
+      time:   document.getElementById('editResTime').value,
+      status: document.getElementById('editResStatus').value,
+      notes:  document.getElementById('editResNotes').value,
+    };
+    try {
+      const res = await fetch(`/api/reservations/${editingResId}`, {
+        method: 'PATCH', headers: h, body: JSON.stringify(body),
+      });
+      if (res.status === 403) {
+        const d = await res.json();
+        alert(d.message || 'Gesperrt.');
+      } else {
+        bootstrap.Modal.getInstance(document.getElementById('editResModal')).hide();
+        loadReservations();
+      }
+    } catch { alert('Fehler beim Speichern.'); }
+  });
+
+  window.viewRes = function (id) {
+    const r = allReservations.find(x => x.id === id);
+    if (!r) return;
+    alert(`Reservierung #${r.id}\nName: ${r.name}\nE-Mail: ${r.email}\nTel.: ${r.phone}\nDatum: ${fmtDate(r.date)} ${r.time?.slice(0,5)}\nGäste: ${r.guests}\nStatus: ${r.status}\nNotizen: ${r.notes || '–'}\nErstellt: ${fmtDateTime(r.created_at)}`);
+  };
+
+  // ════════════════════════════════════════════
+  // PDF EXPORT
+  // ════════════════════════════════════════════
+  let pdfType = 'orders';
+
+  window.openPdfModal = function (type) {
+    pdfType = type;
+    document.getElementById('pdfTypeLabel').textContent =
+      type === 'orders' ? 'Bestellungen exportieren' : 'Reservierungen exportieren';
+    const today = new Date().toISOString().slice(0,10);
+    document.getElementById('pdfFrom').value = today;
+    document.getElementById('pdfTo').value   = today;
+    new bootstrap.Modal(document.getElementById('pdfModal')).show();
+  };
+
+  document.getElementById('generatePdfBtn').addEventListener('click', () => {
+    const from = document.getElementById('pdfFrom').value;
+    const to   = document.getElementById('pdfTo').value;
+    if (!from || !to) { alert('Bitte Zeitraum auswählen.'); return; }
+    pdfType === 'orders' ? exportOrdersPdf(from, to) : exportResPdf(from, to);
+    bootstrap.Modal.getInstance(document.getElementById('pdfModal')).hide();
+  });
+
+  function exportOrdersPdf(from, to) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(16); doc.setTextColor(124, 58, 237);
+    doc.text('Little Lemon – Bestellungen', 14, 18);
+    doc.setFontSize(10); doc.setTextColor(100);
+    doc.text(`Zeitraum: ${from} bis ${to}`, 14, 26);
+
+    const data = allOrders.filter(o => {
+      const d = (o.created_at || o.date || '').slice(0,10);
+      return d >= from && d <= to;
+    });
+
+    doc.autoTable({
+      startY: 32,
+      head: [['#', 'Kunde', 'Gesamt (€)', 'Status', 'Erstellt am']],
+      body: data.map(o => [
+        o.id,
+        o.user?.username || '–',
+        parseFloat(o.total).toFixed(2),
+        o.status ? 'Abgeschlossen' : 'Offen',
+        fmtDateTime(o.created_at),
+      ]),
+      headStyles: { fillColor: [124, 58, 237] },
+      alternateRowStyles: { fillColor: [245, 243, 255] },
+    });
+    doc.save(`bestellungen_${from}_${to}.pdf`);
+  }
+
+  function exportResPdf(from, to) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(16); doc.setTextColor(124, 58, 237);
+    doc.text('Little Lemon – Reservierungen', 14, 18);
+    doc.setFontSize(10); doc.setTextColor(100);
+    doc.text(`Zeitraum: ${from} bis ${to}`, 14, 26);
+
+    const data = allReservations.filter(r => r.date >= from && r.date <= to);
+
+    doc.autoTable({
+      startY: 32,
+      head: [['#', 'Name', 'Datum', 'Uhrzeit', 'Gäste', 'Status']],
+      body: data.map(r => [
+        r.id, r.name, fmtDate(r.date),
+        r.time?.slice(0,5) || '–', r.guests,
+        { pending: 'Pending', confirmed: 'Bestätigt', cancelled: 'Storniert' }[r.status] || r.status,
+      ]),
+      headStyles: { fillColor: [124, 58, 237] },
+      alternateRowStyles: { fillColor: [245, 243, 255] },
+    });
+    doc.save(`reservierungen_${from}_${to}.pdf`);
+  }
+
+  // ── Initial load ──
+  loadOrders();
+  loadReservations();
+})();
+</script>
+</body>
+</html>

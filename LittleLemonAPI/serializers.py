@@ -54,7 +54,15 @@ class OrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
-        fields = ['id', 'user', 'delivery_crew', 'status', 'total', 'date', 'items']
+        fields = ['id', 'user', 'delivery_crew', 'status', 'total', 'date', 'created_at', 'items']
+        read_only_fields = ['created_at']
+
+
+class StaffReservationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Reservation
+        fields = ['id', 'name', 'email', 'phone', 'date', 'time', 'guests', 'notes', 'status', 'created_at']
+        read_only_fields = ['id', 'created_at']
 
 
 class ReservationSerializer(serializers.ModelSerializer):

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Little Lemon – Staff Login</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #ede9fe 0%, #c4b5fd 50%, #a78bfa 100%);
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      width: 100%; max-width: 400px;
+      box-shadow: 0 20px 60px rgba(109, 40, 217, 0.18);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+    .logo-icon {
+      width: 60px; height: 60px; border-radius: 16px;
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin-bottom: .75rem;
+    }
+    .logo h1 { font-size: 1.35rem; font-weight: 800; color: #1e1b4b; }
+    .logo p  { font-size: .82rem; color: #7c3aed; font-weight: 600; letter-spacing: .5px; margin-top: 2px; }
+
+    label {
+      display: block; font-size: .82rem; font-weight: 600;
+      color: #4c1d95; margin-bottom: 5px;
+    }
+    .field { margin-bottom: 1.1rem; }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1.5px solid #ddd6fe; font-size: .95rem;
+      outline: none; transition: border-color .2s;
+      color: #1e1b4b;
+    }
+    input:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,.12); }
+
+    .btn {
+      width: 100%; padding: 12px;
+      border: none; border-radius: 50px; cursor: pointer;
+      font-size: 1rem; font-weight: 700; letter-spacing: .3px;
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      color: #fff; margin-top: .5rem;
+      transition: opacity .2s, transform .1s;
+    }
+    .btn:hover { opacity: .92; }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    .error {
+      background: #fef2f2; border: 1px solid #fecaca;
+      color: #dc2626; border-radius: 10px;
+      padding: 10px 14px; font-size: .85rem;
+      margin-bottom: 1rem; display: none;
+    }
+    .hint {
+      text-align: center; font-size: .78rem; color: #9ca3af; margin-top: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🍋</div>
+    <h1>Little Lemon</h1>
+    <p>STAFF PORTAL</p>
+  </div>
+
+  <div class="error" id="errorMsg"></div>
+
+  <div class="field">
+    <label for="username">Benutzername</label>
+    <input type="text" id="username" placeholder="Benutzername" autocomplete="username">
+  </div>
+  <div class="field">
+    <label for="password">Passwort</label>
+    <input type="password" id="password" placeholder="Passwort" autocomplete="current-password">
+  </div>
+  <button class="btn" id="loginBtn">Anmelden</button>
+
+  <p class="hint">Nur für autorisiertes Personal</p>
+</div>
+
+<script>
+(function () {
+  // If already logged in as staff, go straight to dashboard
+  const token = localStorage.getItem('staff_token');
+  if (token) {
+    fetch('/api/staff/me', { headers: { 'Authorization': 'Token ' + token } })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data && data.role !== 'customer') window.location.href = '/staff/dashboard/';
+      });
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg; el.style.display = 'block';
+  }
+
+  async function login() {
+    const btn = document.getElementById('loginBtn');
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    document.getElementById('errorMsg').style.display = 'none';
+
+    if (!username || !password) { showError('Bitte Benutzername und Passwort eingeben.'); return; }
+
+    btn.disabled = true; btn.textContent = 'Anmelden…';
+    try {
+      const res = await fetch('/auth/token/login/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showError(data.non_field_errors?.[0] || 'Ungültige Anmeldedaten.'); return; }
+
+      const token = data.auth_token;
+      const meRes = await fetch('/api/staff/me', { headers: { 'Authorization': 'Token ' + token } });
+      const me = await meRes.json();
+
+      if (me.role === 'customer') {
+        showError('Kein Zugriff. Dieses Portal ist nur für Personal.');
+        return;
+      }
+
+      localStorage.setItem('staff_token', token);
+      localStorage.setItem('staff_username', me.username);
+      localStorage.setItem('staff_role', me.role);
+      window.location.href = '/staff/dashboard/';
+    } catch {
+      showError('Verbindungsfehler. Bitte versuche es erneut.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Anmelden';
+    }
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', login);
+  document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+  document.getElementById('username').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('password').focus(); });
+})();
+</script>
+</body>
+</html>

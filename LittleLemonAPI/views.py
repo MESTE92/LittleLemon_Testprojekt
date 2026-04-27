@@ -4,14 +4,17 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth.models import User, Group
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 import datetime
 
 from .models import MenuItem, Cart, Order, OrderItem, Category, Reservation
 from .serializers import (
     MenuItemSerializer, UserSerializer,
     CartSerializer, OrderSerializer, CategorySerializer,
-    ReservationSerializer,
+    ReservationSerializer, StaffReservationSerializer,
 )
+
+THREE_HOURS = datetime.timedelta(hours=3)
 
 
 def is_manager(user):
@@ -277,6 +280,8 @@ class SingleOrderView(APIView):
         if not is_manager_or_admin(request.user):
             return Response({'message': 'Unauthorized'}, status=status.HTTP_403_FORBIDDEN)
         order = get_object_or_404(Order, id=orderId)
+        if order.created_at and timezone.now() - order.created_at > THREE_HOURS:
+            return Response({'message': 'Order is locked (older than 3 hours)'}, status=status.HTTP_403_FORBIDDEN)
         serializer = OrderSerializer(order, data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
@@ -284,6 +289,8 @@ class SingleOrderView(APIView):
 
     def patch(self, request, orderId):
         order = get_object_or_404(Order, id=orderId)
+        if order.created_at and timezone.now() - order.created_at > THREE_HOURS:
+            return Response({'message': 'Order is locked (older than 3 hours)'}, status=status.HTTP_403_FORBIDDEN)
         if is_manager_or_admin(request.user):
             serializer = OrderSerializer(order, data=request.data, partial=True)
             serializer.is_valid(raise_exception=True)
@@ -318,7 +325,7 @@ class ReservationView(APIView):
         return [IsAuthenticated()]
 
     def get(self, request):
-        if is_manager_or_admin(request.user):
+        if is_manager_or_admin(request.user) or is_delivery_crew(request.user):
             reservations = Reservation.objects.all().order_by('-created_at')
         else:
             reservations = Reservation.objects.filter(user=request.user).order_by('-created_at')
@@ -331,6 +338,61 @@ class ReservationView(APIView):
         user = request.user if request.user.is_authenticated else None
         serializer.save(user=user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class SingleReservationView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def _check_staff(self, user):
+        return is_manager_or_admin(user) or is_delivery_crew(user)
+
+    def get(self, request, pk):
+        if not self._check_staff(request.user):
+            return Response({'message': 'Unauthorized'}, status=status.HTTP_403_FORBIDDEN)
+        reservation = get_object_or_404(Reservation, pk=pk)
+        serializer = StaffReservationSerializer(reservation)
+        return Response(serializer.data)
+
+    def patch(self, request, pk):
+        if not is_manager_or_admin(request.user):
+            return Response({'message': 'Unauthorized'}, status=status.HTTP_403_FORBIDDEN)
+        reservation = get_object_or_404(Reservation, pk=pk)
+        if timezone.now() - reservation.created_at > THREE_HOURS:
+            return Response({'message': 'Reservation is locked (older than 3 hours)'}, status=status.HTTP_403_FORBIDDEN)
+        serializer = StaffReservationSerializer(reservation, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    def delete(self, request, pk):
+        if not is_manager_or_admin(request.user):
+            return Response({'message': 'Unauthorized'}, status=status.HTTP_403_FORBIDDEN)
+        reservation = get_object_or_404(Reservation, pk=pk)
+        if timezone.now() - reservation.created_at > THREE_HOURS:
+            return Response({'message': 'Reservation is locked (older than 3 hours)'}, status=status.HTTP_403_FORBIDDEN)
+        reservation.delete()
+        return Response({'message': 'Deleted'}, status=status.HTTP_200_OK)
+
+
+class StaffMeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        if user.is_staff:
+            role = 'admin'
+        elif is_manager(user):
+            role = 'manager'
+        elif is_delivery_crew(user):
+            role = 'delivery_crew'
+        else:
+            role = 'customer'
+        return Response({
+            'id': user.id,
+            'username': user.username,
+            'email': user.email,
+            'role': role,
+        })
 
 
 class AvailableSeatsView(APIView):

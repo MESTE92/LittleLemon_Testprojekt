@@ -15,4 +15,6 @@ urlpatterns = [
     path('register-page/', TemplateView.as_view(template_name='register.html')),
     path('cart-page/', TemplateView.as_view(template_name='cart.html')),
     path('orders-page/', TemplateView.as_view(template_name='orders.html')),
+    path('staff/', TemplateView.as_view(template_name='staff_login.html')),
+    path('staff/dashboard/', TemplateView.as_view(template_name='staff_dashboard.html')),
 ]

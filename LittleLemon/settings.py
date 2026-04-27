@@ -73,7 +73,7 @@ ROOT_URLCONF = 'LittleLemon.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'Frontend'],
+        'DIRS': [BASE_DIR / 'Frontend', BASE_DIR / 'Frontend_Staff'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [

@@ -14,4 +14,6 @@ urlpatterns = [
     path('orders/<int:orderId>', views.SingleOrderView.as_view()),
     path('reservations/available-seats', views.AvailableSeatsView.as_view()),
     path('reservations', views.ReservationView.as_view()),
+    path('reservations/<int:pk>', views.SingleReservationView.as_view()),
+    path('staff/me', views.StaffMeView.as_view()),
 ]
