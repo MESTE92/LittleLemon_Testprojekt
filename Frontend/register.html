@@ -167,9 +167,12 @@
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Wird registriert…';
 
+    const csrfToken = document.cookie.split(';')
+      .map(c => c.trim().split('=')).find(([k]) => k === 'csrftoken')?.[1] ?? '';
+
     fetch('/auth/users/', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
       body: JSON.stringify({ username, email, password }),
     })
     .then(r => r.json().then(data => ({ ok: r.ok, data })))

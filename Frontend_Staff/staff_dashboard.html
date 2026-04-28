@@ -402,6 +402,12 @@
     return Date.now() - new Date(createdAt) > 3 * 60 * 60 * 1000;
   }
 
+  function isResLocked(reservation) {
+    if (!reservation.date || !reservation.time) return false;
+    const slotDt = new Date(`${reservation.date}T${reservation.time}`);
+    return Date.now() - slotDt > 3 * 60 * 60 * 1000;
+  }
+
   function fmtDateTime(dt) {
     if (!dt) return '–';
     return new Date(dt).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
@@ -597,8 +603,8 @@
           <th>Gäste</th><th>Status</th><th>Erstellt am</th><th>Aktionen</th>
         </tr></thead>
         <tbody>${data.map(r => {
-          const locked = isLocked(r.created_at);
-          const lockIcon = locked ? '<i class="fa-solid fa-lock lock-icon" title="Gesperrt (>3h)"></i>' : '';
+          const locked = isResLocked(r);
+          const lockIcon = locked ? '<i class="fa-solid fa-lock lock-icon" title="Gesperrt (Zeitslot >3h vergangen)"></i>' : '';
           const canEdit = isManager && !locked;
           return `<tr>
             <td><strong>#${r.id}</strong></td>

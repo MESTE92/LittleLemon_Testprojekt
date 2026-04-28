@@ -2,7 +2,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.db.models import Sum, Q
 from django.utils import timezone
-from datetime import timedelta
+from datetime import timedelta, datetime as dt
 
 
 class Category(models.Model):
@@ -86,10 +86,15 @@ class Reservation(models.Model):
         return f"Reservation {self.id} for {self.name} on {self.date} {self.time}"
 
     @classmethod
+    def is_slot_expired(cls, date, time):
+        slot_dt = timezone.make_aware(dt.combine(date, time))
+        return slot_dt + timedelta(hours=3) < timezone.now()
+
+    @classmethod
     def get_available_seats(cls, date, time):
-        cutoff = timezone.now() - timedelta(hours=3)
-        booked = cls.objects.filter(date=date, time=time).filter(
-            Q(status='confirmed') |
-            Q(status='pending', created_at__gte=cutoff)
+        if cls.is_slot_expired(date, time):
+            return cls.TOTAL_SEATS
+        booked = cls.objects.filter(
+            date=date, time=time, status__in=['pending', 'confirmed']
         ).aggregate(total=Sum('guests'))['total'] or 0
         return max(0, cls.TOTAL_SEATS - booked)
