@@ -30,7 +30,10 @@ def is_delivery_crew(user):
 # ── Categories ──────────────────────────────────────────────
 
 class CategoriesView(APIView):
-    permission_classes = [IsAuthenticated]
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return []
+        return [IsAuthenticated()]
 
     def get(self, request):
         categories = Category.objects.all()
@@ -49,7 +52,10 @@ class CategoriesView(APIView):
 # ── Menu Items ──────────────────────────────────────────────
 
 class MenuItemsView(APIView):
-    permission_classes = [IsAuthenticated]
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return []
+        return [IsAuthenticated()]
 
     def get(self, request):
         items = MenuItem.objects.select_related('category').all()
@@ -93,7 +99,10 @@ class MenuItemsView(APIView):
 
 
 class SingleMenuItemView(APIView):
-    permission_classes = [IsAuthenticated]
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return []
+        return [IsAuthenticated()]
 
     def get(self, request, pk):
         item = get_object_or_404(MenuItem, pk=pk)
@@ -357,8 +366,8 @@ class SingleReservationView(APIView):
         if not is_manager_or_admin(request.user):
             return Response({'message': 'Unauthorized'}, status=status.HTTP_403_FORBIDDEN)
         reservation = get_object_or_404(Reservation, pk=pk)
-        if timezone.now() - reservation.created_at > THREE_HOURS:
-            return Response({'message': 'Reservation is locked (older than 3 hours)'}, status=status.HTTP_403_FORBIDDEN)
+        if Reservation.is_slot_expired(reservation.date, reservation.time):
+            return Response({'message': 'Reservation is locked (slot is more than 3 hours in the past)'}, status=status.HTTP_403_FORBIDDEN)
         serializer = StaffReservationSerializer(reservation, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
@@ -368,8 +377,8 @@ class SingleReservationView(APIView):
         if not is_manager_or_admin(request.user):
             return Response({'message': 'Unauthorized'}, status=status.HTTP_403_FORBIDDEN)
         reservation = get_object_or_404(Reservation, pk=pk)
-        if timezone.now() - reservation.created_at > THREE_HOURS:
-            return Response({'message': 'Reservation is locked (older than 3 hours)'}, status=status.HTTP_403_FORBIDDEN)
+        if Reservation.is_slot_expired(reservation.date, reservation.time):
+            return Response({'message': 'Reservation is locked (slot is more than 3 hours in the past)'}, status=status.HTTP_403_FORBIDDEN)
         reservation.delete()
         return Response({'message': 'Deleted'}, status=status.HTTP_200_OK)
 

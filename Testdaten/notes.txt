@@ -1,0 +1,69 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    LITTLE LEMON – ZUGANGSDATEN ÜBERSICHT                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  Datei: Testdaten/initial.json
+  Verwendung: pipenv run python manage.py loaddata Testdaten/initial.json
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ADMINISTRATION & PERSONAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Rolle            │ Benutzername     │ Passwort          │ Portal
+  ─────────────────┼──────────────────┼───────────────────┼──────────────────
+  Superuser/Admin  │ Steven           │ Admin1234!        │ /admin/
+  Manager          │ manager1         │ Admin1234!        │ /staff/
+  Delivery Crew    │ delivery1        │ Admin1234!        │ /staff/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  KUNDEN (Testaccounts)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Alle Kundenaccounts verwenden das Passwort:  Customer1234!
+  (Ausnahme: customer1 → Admin1234!)
+
+  #   │ Benutzername       │ Name                │ Passwort
+  ────┼────────────────────┼─────────────────────┼───────────────
+   1  │ customer1          │ –                   │ Admin1234!
+   2  │ anna_mueller       │ Anna Müller         │ Customer1234!
+   3  │ tom_schmidt        │ Tom Schmidt         │ Customer1234!
+   4  │ laura_weber        │ Laura Weber         │ Customer1234!
+   5  │ max_hoffmann       │ Max Hoffmann        │ Customer1234!
+   6  │ sarah_braun        │ Sarah Braun         │ Customer1234!
+   7  │ felix_krueger      │ Felix Krüger        │ Customer1234!
+   8  │ julia_hartmann     │ Julia Hartmann      │ Customer1234!
+   9  │ leon_schulz        │ Leon Schulz         │ Customer1234!
+  10  │ mia_zimmermann     │ Mia Zimmermann      │ Customer1234!
+  11  │ noah_richter       │ Noah Richter        │ Customer1234!
+  12  │ lisa_klein         │ Lisa Klein          │ Customer1234!
+  13  │ paul_wolf          │ Paul Wolf           │ Customer1234!
+  14  │ sophie_schroeder   │ Sophie Schröder     │ Customer1234!
+  15  │ lukas_neumann      │ Lukas Neumann       │ Customer1234!
+  16  │ marie_schwarz      │ Marie Schwarz       │ Customer1234!
+  17  │ jan_zimmermann     │ Jan Zimmermann      │ Customer1234!
+  18  │ eva_bauer          │ Eva Bauer           │ Customer1234!
+  19  │ david_frank        │ David Frank         │ Customer1234!
+  20  │ lena_berger        │ Lena Berger         │ Customer1234!
+  21  │ nico_wagner        │ Nico Wagner         │ Customer1234!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  TESTDATEN ÜBERSICHT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Kategorien      │  4   (Vorspeisen, Hauptgänge, Desserts, Vegane Speisen)
+  Speisekarte     │ 40   Menu Items
+  Bestellungen    │ ~45  (verschiedene Status, Zeiträume, Delivery Crew)
+  Reservierungen  │ ~30  (pending / confirmed / cancelled, versch. Daten)
+  User gesamt     │ 25   (1 Admin + 1 Manager + 1 Delivery + 22 Kunden)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SETUP-ANLEITUNG (frisches System)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. pipenv install
+  2. pipenv run python manage.py migrate
+  3. pipenv run python manage.py loaddata Testdaten/initial.json
+  4. pipenv run python manage.py runserver
+  5. Browser: http://127.0.0.1:8000/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

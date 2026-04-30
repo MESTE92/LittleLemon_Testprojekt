@@ -111,6 +111,12 @@
     el.textContent = msg; el.style.display = 'block';
   }
 
+  function getCsrf() {
+    return document.cookie.split(';')
+      .map(c => c.trim().split('='))
+      .find(([k]) => k === 'csrftoken')?.[1] ?? '';
+  }
+
   async function login() {
     const btn = document.getElementById('loginBtn');
     const username = document.getElementById('username').value.trim();
@@ -123,14 +129,28 @@
     try {
       const res = await fetch('/auth/token/login/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCsrf(),
+        },
         body: JSON.stringify({ username, password }),
       });
       const data = await res.json();
-      if (!res.ok) { showError(data.non_field_errors?.[0] || 'Ungültige Anmeldedaten.'); return; }
+      if (res.status === 429) {
+        showError('Zu viele Anmeldeversuche. Bitte kurz warten und erneut versuchen.');
+        return;
+      }
+      if (!res.ok) {
+        showError(data.non_field_errors?.[0] || data.detail || 'Anmeldung fehlgeschlagen.');
+        return;
+      }
 
       const token = data.auth_token;
       const meRes = await fetch('/api/staff/me', { headers: { 'Authorization': 'Token ' + token } });
+      if (!meRes.ok) {
+        showError('Serverfehler beim Abrufen der Benutzerrolle. Bitte erneut versuchen.');
+        return;
+      }
       const me = await meRes.json();
 
       if (me.role === 'customer') {
