@@ -30,7 +30,10 @@ def is_delivery_crew(user):
 # ── Categories ──────────────────────────────────────────────
 
 class CategoriesView(APIView):
-    permission_classes = [IsAuthenticated]
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return []
+        return [IsAuthenticated()]
 
     def get(self, request):
         categories = Category.objects.all()
@@ -49,7 +52,10 @@ class CategoriesView(APIView):
 # ── Menu Items ──────────────────────────────────────────────
 
 class MenuItemsView(APIView):
-    permission_classes = [IsAuthenticated]
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return []
+        return [IsAuthenticated()]
 
     def get(self, request):
         items = MenuItem.objects.select_related('category').all()
@@ -93,7 +99,10 @@ class MenuItemsView(APIView):
 
 
 class SingleMenuItemView(APIView):
-    permission_classes = [IsAuthenticated]
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return []
+        return [IsAuthenticated()]
 
     def get(self, request, pk):
         item = get_object_or_404(MenuItem, pk=pk)
