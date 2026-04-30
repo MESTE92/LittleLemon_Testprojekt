@@ -6,8 +6,7 @@ __pycache__/
 
 # Django
 *.log
-db.sqlite3
-*.sqlite3
+
 /staticfiles/
 /media/
 
@@ -16,7 +15,7 @@ db.sqlite3
 .venv
 env/
 venv/
-Pipfile.lock
+
 
 # OS
 .DS_Store
