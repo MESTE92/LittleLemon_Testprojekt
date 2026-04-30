@@ -217,14 +217,45 @@ class CartView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def post(self, request):
-        serializer = CartSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save(user=request.user)
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+        menuitem_id = request.data.get('menuitem_id')
+        quantity = int(request.data.get('quantity', 1))
+        try:
+            cart_item = Cart.objects.get(user=request.user, menuitem_id=menuitem_id)
+            cart_item.quantity += quantity
+            cart_item.price = cart_item.unit_price * cart_item.quantity
+            cart_item.save()
+            serializer = CartSerializer(cart_item)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        except Cart.DoesNotExist:
+            serializer = CartSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(user=request.user)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def delete(self, request):
         Cart.objects.filter(user=request.user).delete()
         return Response({'message': 'Cart cleared'}, status=status.HTTP_200_OK)
+
+
+class SingleCartItemView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, pk):
+        cart_item = get_object_or_404(Cart, pk=pk, user=request.user)
+        quantity = int(request.data.get('quantity', cart_item.quantity))
+        if quantity <= 0:
+            cart_item.delete()
+            return Response({'message': 'Item removed'}, status=status.HTTP_200_OK)
+        cart_item.quantity = quantity
+        cart_item.price = cart_item.unit_price * quantity
+        cart_item.save()
+        serializer = CartSerializer(cart_item)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def delete(self, request, pk):
+        cart_item = get_object_or_404(Cart, pk=pk, user=request.user)
+        cart_item.delete()
+        return Response({'message': 'Item removed'}, status=status.HTTP_200_OK)
 
 
 # ── Orders ──────────────────────────────────────────────────
