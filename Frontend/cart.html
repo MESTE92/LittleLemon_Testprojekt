@@ -215,7 +215,7 @@
   const navAuth = document.getElementById('navAuth');
   navAuth.innerHTML = `
     <span class="username-badge me-2"><i class="fa-solid fa-user me-1"></i>${username}</span>
-    <a href="/cart-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-cart-shopping me-1"></i>Cart</a>
+    <a href="/cart-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-cart-shopping me-1"></i>Cart <span id="cartTotal">€0.00</span></a>
     <a href="/orders-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-box me-1"></i>Meine Bestellungen</a>
     <button class="btn btn-lime btn-sm" id="logoutBtn"><i class="fa-solid fa-right-from-bracket me-1"></i>Logout</button>
   `;
@@ -353,6 +353,8 @@
         </div>
       `;
       renderBanner(0, true);
+      const emptySpan = document.getElementById('cartTotal');
+      if (emptySpan) emptySpan.textContent = '€0.00';
       return;
     }
 
@@ -469,6 +471,8 @@
     `;
 
     renderBanner(subtotal, false);
+    const cartNavSpan = document.getElementById('cartTotal');
+    if (cartNavSpan) cartNavSpan.textContent = '€' + subtotal.toFixed(2);
 
     document.getElementById('btnDelivery').addEventListener('click', () => {
       deliveryMode = 'delivery';

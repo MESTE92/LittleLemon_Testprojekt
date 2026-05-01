@@ -201,7 +201,7 @@
     if (token && username) {
       navAuth.innerHTML = `
         <span class="username-badge me-2"><i class="fa-solid fa-user me-1"></i>${username}</span>
-        <a href="/cart-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-cart-shopping me-1"></i>Cart</a>
+        <a href="/cart-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-cart-shopping me-1"></i>Cart <span id="cartTotal">€0.00</span></a>
         <a href="/orders-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-box me-1"></i>Meine Bestellungen</a>
         <button class="btn btn-lime btn-sm" id="logoutBtn"><i class="fa-solid fa-right-from-bracket me-1"></i>Logout</button>
       `;
@@ -215,6 +215,12 @@
           window.location.href = '/home/';
         });
       });
+      fetch('/api/cart/menu-items', { headers: { 'Authorization': 'Token ' + token } })
+        .then(r => r.ok ? r.json() : [])
+        .then(items => {
+          const total = items.reduce((s, i) => s + parseFloat(i.price), 0);
+          document.getElementById('cartTotal').textContent = '€' + total.toFixed(2);
+        }).catch(() => {});
     } else {
       navAuth.innerHTML = `
         <a href="/login-page/" class="btn btn-outline-lime btn-sm">Login</a>
