@@ -73,6 +73,37 @@
     }
     .btn-add-more:hover { background: var(--ll-green); color: var(--ll-lime); }
 
+    /* ── Delivery banner ── */
+    .delivery-banner {
+      border-radius: 12px; padding: .85rem 1.2rem;
+      display: flex; align-items: center; gap: .75rem;
+      font-weight: 600; font-size: .95rem; margin-bottom: 1.25rem;
+    }
+    .delivery-banner.info    { background: #eaf4fd; color: #1a6fa0; border: 1.5px solid #b8ddf5; }
+    .delivery-banner.warning { background: #fff8e1; color: #8a6000; border: 1.5px solid #ffe082; }
+    .delivery-banner.success { background: #e8f5e9; color: #2e7d32; border: 1.5px solid #a5d6a7; }
+    .delivery-banner.pickup  { background: #f3e8ff; color: #6a1b9a; border: 1.5px solid #ce93d8; }
+
+    /* ── Delivery/Pickup toggle ── */
+    .mode-toggle {
+      display: inline-flex; border: 2px solid var(--ll-green);
+      border-radius: 10px; overflow: hidden; margin-bottom: 1.5rem;
+    }
+    .mode-toggle button {
+      background: transparent; border: none; padding: .55rem 1.4rem;
+      font-weight: 600; color: var(--ll-green); cursor: pointer; transition: all .18s;
+      font-size: .95rem;
+    }
+    .mode-toggle button.active { background: var(--ll-green); color: var(--ll-lime); }
+    .mode-toggle button:not(.active):hover { background: rgba(26,42,10,.07); }
+
+    /* ── Extra table rows ── */
+    .row-fee td { color: #c0392b; }
+    .row-fee-free td { color: #c0392b; }
+    .row-fee-free .fee-label { text-decoration: line-through; opacity: .7; }
+    .row-fee-free .fee-amount { text-decoration: line-through; opacity: .7; }
+    .row-discount td { color: #2e7d32; font-weight: 700; }
+
     .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; }
 
     .ll-footer { background: var(--ll-green); color: rgba(255,255,255,.75); }
@@ -261,11 +292,57 @@
     });
   }
 
+  // ── Constants ──
+  const DELIVERY_FEE = 2.30;
+  const FREE_THRESHOLD = 50.00;
+  const PICKUP_DISCOUNT = 0.05;
+  let deliveryMode = 'delivery'; // 'delivery' | 'pickup'
+  let lastItems = [];
+
+  // ── Banner ──
+  function renderBanner(subtotal, isEmpty) {
+    const cc = document.getElementById('cartContent');
+    // banner is prepended before cart card; re-use existing or create
+    let banner = document.getElementById('deliveryBanner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'deliveryBanner';
+      cc.prepend(banner);
+    }
+
+    if (deliveryMode === 'pickup') {
+      const disc = (subtotal * PICKUP_DISCOUNT).toFixed(2);
+      banner.className = 'delivery-banner pickup';
+      banner.innerHTML = `<i class="fa-solid fa-store fa-lg"></i>
+        <span>Selbstabholer-Rabatt von <strong>5%</strong> aktiv${isEmpty ? '' : ` — Du sparst <strong>€${disc}</strong>`}</span>`;
+      return;
+    }
+    if (isEmpty) {
+      banner.className = 'delivery-banner info';
+      banner.innerHTML = `<i class="fa-solid fa-truck fa-lg"></i>
+        <span>Ab einem Warenwert von <strong>€${FREE_THRESHOLD.toFixed(2)}</strong> entfallen die Liefergebühren (standard: <strong>€${DELIVERY_FEE.toFixed(2)}</strong>)</span>`;
+      return;
+    }
+    if (subtotal >= FREE_THRESHOLD) {
+      banner.className = 'delivery-banner success';
+      banner.innerHTML = `<i class="fa-solid fa-circle-check fa-lg"></i>
+        <span>Super! Lieferkosten entfallen ab diesem Bestellwert.</span>`;
+    } else {
+      const remaining = (FREE_THRESHOLD - subtotal).toFixed(2);
+      banner.className = 'delivery-banner warning';
+      banner.innerHTML = `<i class="fa-solid fa-truck fa-lg"></i>
+        <span>Noch <strong>€${remaining}</strong> bis zum Entfallen der Lieferkosten</span>`;
+    }
+  }
+
   // ── Render cart ──
   function renderCart(items) {
+    lastItems = items;
     const cc = document.getElementById('cartContent');
+
     if (!items || items.length === 0) {
       cc.innerHTML = `
+        <div id="deliveryBanner"></div>
         <div class="cart-card p-5">
           <div class="empty-state">
             <div class="icon mb-3"><i class="fa-solid fa-cart-shopping"></i></div>
@@ -275,12 +352,13 @@
           </div>
         </div>
       `;
+      renderBanner(0, true);
       return;
     }
 
-    let total = 0;
+    let subtotal = 0;
     const rows = items.map(item => {
-      total += parseFloat(item.price);
+      subtotal += parseFloat(item.price);
       return `
         <tr>
           <td class="fw-semibold">${item.menuitem.title}</td>
@@ -303,8 +381,55 @@
       `;
     }).join('');
 
+    // Extra rows & total
+    let extraRows = '';
+    let total = subtotal;
+
+    if (deliveryMode === 'delivery') {
+      if (subtotal >= FREE_THRESHOLD) {
+        extraRows += `
+          <tr class="row-fee-free">
+            <td colspan="3" class="text-end pe-3">
+              <span class="fee-label"><i class="fa-solid fa-truck me-1"></i>Liefergebühren</span>
+            </td>
+            <td><span class="fee-amount">€${DELIVERY_FEE.toFixed(2)}</span></td>
+            <td></td>
+          </tr>`;
+      } else {
+        total += DELIVERY_FEE;
+        extraRows += `
+          <tr class="row-fee">
+            <td colspan="3" class="text-end pe-3">
+              <i class="fa-solid fa-truck me-1"></i>Liefergebühren
+            </td>
+            <td>€${DELIVERY_FEE.toFixed(2)}</td>
+            <td></td>
+          </tr>`;
+      }
+    } else {
+      const discount = subtotal * PICKUP_DISCOUNT;
+      total = subtotal - discount;
+      extraRows += `
+        <tr class="row-discount">
+          <td colspan="3" class="text-end pe-3">
+            <i class="fa-solid fa-store me-1"></i>Selbstabholer-Rabatt (5%)
+          </td>
+          <td>− €${discount.toFixed(2)}</td>
+          <td></td>
+        </tr>`;
+    }
+
     cc.innerHTML = `
+      <div id="deliveryBanner"></div>
       <div class="cart-card p-4">
+        <div class="mode-toggle mb-3">
+          <button id="btnDelivery" class="${deliveryMode === 'delivery' ? 'active' : ''}">
+            <i class="fa-solid fa-truck me-2"></i>Lieferung
+          </button>
+          <button id="btnPickup" class="${deliveryMode === 'pickup' ? 'active' : ''}">
+            <i class="fa-solid fa-store me-2"></i>Abholung
+          </button>
+        </div>
         <div class="table-responsive">
           <table class="table align-middle">
             <thead>
@@ -318,9 +443,11 @@
             </thead>
             <tbody>${rows}</tbody>
             <tfoot>
+              ${extraRows}
               <tr class="total-row">
                 <td colspan="4" class="text-end pe-3">Gesamtbetrag:</td>
                 <td>€${total.toFixed(2)}</td>
+                <td></td>
               </tr>
             </tfoot>
           </table>
@@ -341,6 +468,16 @@
       </div>
     `;
 
+    renderBanner(subtotal, false);
+
+    document.getElementById('btnDelivery').addEventListener('click', () => {
+      deliveryMode = 'delivery';
+      renderCart(lastItems);
+    });
+    document.getElementById('btnPickup').addEventListener('click', () => {
+      deliveryMode = 'pickup';
+      renderCart(lastItems);
+    });
     document.getElementById('clearBtn').addEventListener('click', clearCart);
     document.getElementById('orderBtn').addEventListener('click', placeOrder);
   }
