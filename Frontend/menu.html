@@ -183,7 +183,7 @@
   if (token && username) {
     navAuth.innerHTML = `
       <span class="username-badge me-2"><i class="fa-solid fa-user me-1"></i>${username}</span>
-      <a href="/cart-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-cart-shopping me-1"></i>Cart</a>
+      <a href="/cart-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-cart-shopping me-1"></i>Cart <span id="cartTotal">€0.00</span></a>
       <a href="/orders-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-box me-1"></i>Meine Bestellungen</a>
       <button class="btn btn-lime btn-sm" id="logoutBtn"><i class="fa-solid fa-right-from-bracket me-1"></i>Logout</button>
     `;
@@ -197,6 +197,7 @@
         window.location.href = '/home/';
       });
     });
+    updateCartTotal();
   } else {
     navAuth.innerHTML = `
       <a href="/login-page/" class="btn btn-outline-lime btn-sm">Login</a>
@@ -227,6 +228,18 @@
   const catEmoji = {'Vorspeisen':'🥗','Hauptgänge':'🍝','Desserts':'🍮','Vegane Speisen':'🥦'};
   const gradClass = ['grad-0','grad-1','grad-2','grad-3'];
 
+  // ── Cart total in navbar ──
+  function updateCartTotal() {
+    if (!token) return;
+    fetch('/api/cart/menu-items', { headers: { 'Authorization': 'Token ' + token } })
+      .then(r => r.ok ? r.json() : [])
+      .then(items => {
+        const total = items.reduce((s, i) => s + parseFloat(i.price), 0);
+        const span = document.getElementById('cartTotal');
+        if (span) span.textContent = '€' + total.toFixed(2);
+      }).catch(() => {});
+  }
+
   // ── Add to cart ──
   function addToCart(itemId, itemTitle) {
     if (!token) {
@@ -242,8 +255,12 @@
       body: JSON.stringify({ menuitem_id: itemId, quantity: 1 }),
     })
     .then(r => {
-      if (r.ok) showToast('<i class="fa-solid fa-check me-2"></i>„' + itemTitle + '" zum Warenkorb hinzugefügt', true);
-      else r.json().then(d => showToast('Fehler: ' + (d.detail || JSON.stringify(d)), false));
+      if (r.ok) {
+        showToast('<i class="fa-solid fa-check me-2"></i>„' + itemTitle + '" zum Warenkorb hinzugefügt', true);
+        updateCartTotal();
+      } else {
+        r.json().then(d => showToast('Fehler: ' + (d.detail || JSON.stringify(d)), false));
+      }
     })
     .catch(() => showToast('Verbindungsfehler', false));
   }

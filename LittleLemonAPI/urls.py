@@ -10,6 +10,7 @@ urlpatterns = [
     path('groups/delivery-crew/users', views.DeliveryCrewView.as_view()),
     path('groups/delivery-crew/users/<int:userId>', views.DeliveryCrewSingleView.as_view()),
     path('cart/menu-items', views.CartView.as_view()),
+    path('cart/menu-items/<int:pk>', views.SingleCartItemView.as_view()),
     path('orders', views.OrderView.as_view()),
     path('orders/<int:orderId>', views.SingleOrderView.as_view()),
     path('reservations/available-seats', views.AvailableSeatsView.as_view()),

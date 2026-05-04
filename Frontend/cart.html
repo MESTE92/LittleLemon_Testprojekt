@@ -51,6 +51,59 @@
     .empty-state { text-align: center; padding: 3rem; }
     .empty-state .icon { font-size: 4rem; color: #ccc; }
 
+    .qty-controls { display: flex; align-items: center; gap: .4rem; }
+    .qty-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ll-green);
+      background: transparent; color: var(--ll-green); font-size: 1rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: all .15s; line-height: 1;
+    }
+    .qty-btn:hover { background: var(--ll-green); color: var(--ll-lime); }
+    .qty-value { min-width: 24px; text-align: center; font-weight: 700; font-size: 1rem; }
+
+    .btn-delete-item {
+      background: transparent; border: none; color: #c0392b; font-size: 1.1rem;
+      cursor: pointer; padding: .25rem .5rem; border-radius: 6px; transition: background .15s;
+    }
+    .btn-delete-item:hover { background: #fdecea; }
+
+    .btn-add-more {
+      background: transparent; border: 2px solid var(--ll-green); color: var(--ll-green);
+      font-weight: 600; border-radius: 8px; padding: .6rem 1.5rem; transition: all .2s;
+    }
+    .btn-add-more:hover { background: var(--ll-green); color: var(--ll-lime); }
+
+    /* ── Delivery banner ── */
+    .delivery-banner {
+      border-radius: 12px; padding: .85rem 1.2rem;
+      display: flex; align-items: center; gap: .75rem;
+      font-weight: 600; font-size: .95rem; margin-bottom: 1.25rem;
+    }
+    .delivery-banner.info    { background: #eaf4fd; color: #1a6fa0; border: 1.5px solid #b8ddf5; }
+    .delivery-banner.warning { background: #fff8e1; color: #8a6000; border: 1.5px solid #ffe082; }
+    .delivery-banner.success { background: #e8f5e9; color: #2e7d32; border: 1.5px solid #a5d6a7; }
+    .delivery-banner.pickup  { background: #f3e8ff; color: #6a1b9a; border: 1.5px solid #ce93d8; }
+
+    /* ── Delivery/Pickup toggle ── */
+    .mode-toggle {
+      display: inline-flex; border: 2px solid var(--ll-green);
+      border-radius: 10px; overflow: hidden; margin-bottom: 1.5rem;
+    }
+    .mode-toggle button {
+      background: transparent; border: none; padding: .55rem 1.4rem;
+      font-weight: 600; color: var(--ll-green); cursor: pointer; transition: all .18s;
+      font-size: .95rem;
+    }
+    .mode-toggle button.active { background: var(--ll-green); color: var(--ll-lime); }
+    .mode-toggle button:not(.active):hover { background: rgba(26,42,10,.07); }
+
+    /* ── Extra table rows ── */
+    .row-fee td { color: #c0392b; }
+    .row-fee-free td { color: #c0392b; }
+    .row-fee-free .fee-label { text-decoration: line-through; opacity: .7; }
+    .row-fee-free .fee-amount { text-decoration: line-through; opacity: .7; }
+    .row-discount td { color: #2e7d32; font-weight: 700; }
+
     .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; }
 
     .ll-footer { background: var(--ll-green); color: rgba(255,255,255,.75); }
@@ -100,6 +153,28 @@
   </div>
 </div>
 
+<!-- ── Delete confirmation modal ── -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:16px; border:none;">
+      <div class="modal-header" style="background:var(--ll-green); border-radius:16px 16px 0 0;">
+        <h5 class="modal-title" style="color:var(--ll-lime);"><i class="fa-solid fa-trash me-2"></i>Gericht entfernen</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-4">
+        Möchten Sie <strong id="deleteItemName"></strong> wirklich aus dem Warenkorb entfernen?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+        <button type="button" class="btn" id="confirmDeleteBtn"
+                style="background:var(--ll-green);color:var(--ll-lime);font-weight:700;">
+          <i class="fa-solid fa-trash me-1"></i>Entfernen
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ── Toast container ── -->
 <div class="toast-container" id="toastContainer"></div>
 
@@ -134,17 +209,13 @@
   const token = localStorage.getItem('ll_token');
   const username = localStorage.getItem('ll_username');
 
-  // Auth guard
-  if (!token) {
-    window.location.href = '/login-page/';
-    return;
-  }
+  if (!token) { window.location.href = '/login-page/'; return; }
 
-  // ── Navbar auth ──
+  // ── Navbar ──
   const navAuth = document.getElementById('navAuth');
   navAuth.innerHTML = `
     <span class="username-badge me-2"><i class="fa-solid fa-user me-1"></i>${username}</span>
-    <a href="/cart-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-cart-shopping me-1"></i>Cart</a>
+    <a href="/cart-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-cart-shopping me-1"></i>Cart <span id="cartTotal">€0.00</span></a>
     <a href="/orders-page/" class="btn btn-outline-lime btn-sm"><i class="fa-solid fa-box me-1"></i>Meine Bestellungen</a>
     <button class="btn btn-lime btn-sm" id="logoutBtn"><i class="fa-solid fa-right-from-bracket me-1"></i>Logout</button>
   `;
@@ -178,16 +249,100 @@
     el.addEventListener('hidden.bs.toast', () => el.remove());
   }
 
-  const authHeaders = {
-    'Authorization': 'Token ' + token,
-    'Content-Type': 'application/json',
-  };
+  const authHeaders = { 'Authorization': 'Token ' + token, 'Content-Type': 'application/json' };
+
+  // ── Delete modal ──
+  let pendingDeleteId = null;
+  const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+
+  function confirmDelete(itemId, itemTitle) {
+    pendingDeleteId = itemId;
+    document.getElementById('deleteItemName').textContent = '„' + itemTitle + '"';
+    deleteModal.show();
+  }
+
+  document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+    if (!pendingDeleteId) return;
+    fetch('/api/cart/menu-items/' + pendingDeleteId, { method: 'DELETE', headers: authHeaders })
+    .then(r => {
+      deleteModal.hide();
+      if (r.ok) {
+        showToast('<i class="fa-solid fa-check me-2"></i>Gericht entfernt', true);
+        loadCart();
+      } else {
+        showToast('Fehler beim Entfernen', false);
+      }
+    });
+  });
+
+  // ── Quantity change ──
+  function changeQty(itemId, delta) {
+    const span = document.getElementById('qty-' + itemId);
+    const current = parseInt(span.textContent);
+    const newQty = current + delta;
+    if (newQty < 1) return;
+    fetch('/api/cart/menu-items/' + itemId, {
+      method: 'PATCH',
+      headers: authHeaders,
+      body: JSON.stringify({ quantity: newQty }),
+    })
+    .then(r => {
+      if (r.ok) loadCart();
+      else showToast('Fehler beim Aktualisieren', false);
+    });
+  }
+
+  // ── Constants ──
+  const DELIVERY_FEE = 2.30;
+  const FREE_THRESHOLD = 50.00;
+  const PICKUP_DISCOUNT = 0.05;
+  let deliveryMode = 'delivery'; // 'delivery' | 'pickup'
+  let lastItems = [];
+
+  // ── Banner ──
+  function renderBanner(subtotal, isEmpty) {
+    const cc = document.getElementById('cartContent');
+    // banner is prepended before cart card; re-use existing or create
+    let banner = document.getElementById('deliveryBanner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'deliveryBanner';
+      cc.prepend(banner);
+    }
+
+    if (deliveryMode === 'pickup') {
+      const disc = (subtotal * PICKUP_DISCOUNT).toFixed(2);
+      banner.className = 'delivery-banner pickup';
+      banner.innerHTML = `<i class="fa-solid fa-store fa-lg"></i>
+        <span>Selbstabholer-Rabatt von <strong>5%</strong> aktiv${isEmpty ? '' : ` — Du sparst <strong>€${disc}</strong>`}</span>`;
+      return;
+    }
+    if (isEmpty) {
+      banner.className = 'delivery-banner info';
+      banner.innerHTML = `<i class="fa-solid fa-truck fa-lg"></i>
+        <span>Ab einem Warenwert von <strong>€${FREE_THRESHOLD.toFixed(2)}</strong> entfallen die Liefergebühren (standard: <strong>€${DELIVERY_FEE.toFixed(2)}</strong>)</span>`;
+      return;
+    }
+    if (subtotal >= FREE_THRESHOLD) {
+      banner.className = 'delivery-banner success';
+      banner.innerHTML = `<i class="fa-solid fa-circle-check fa-lg"></i>
+        <span>Super! Lieferkosten entfallen ab diesem Bestellwert.</span>`;
+    } else {
+      const remaining = (FREE_THRESHOLD - subtotal).toFixed(2);
+      banner.className = 'delivery-banner warning';
+      banner.innerHTML = `<i class="fa-solid fa-truck fa-lg"></i>
+        <span>Noch <strong>€${remaining}</strong> bis zum Entfallen der Lieferkosten</span>`;
+    }
+  }
 
   // ── Render cart ──
   function renderCart(items) {
+    lastItems = items;
     const cc = document.getElementById('cartContent');
+
     if (!items || items.length === 0) {
       cc.innerHTML = `
+        <div id="deliveryBanner"></div>
         <div class="cart-card p-5">
           <div class="empty-state">
             <div class="icon mb-3"><i class="fa-solid fa-cart-shopping"></i></div>
@@ -197,24 +352,86 @@
           </div>
         </div>
       `;
+      renderBanner(0, true);
+      const emptySpan = document.getElementById('cartTotal');
+      if (emptySpan) emptySpan.textContent = '€0.00';
       return;
     }
 
-    let total = 0;
+    let subtotal = 0;
     const rows = items.map(item => {
-      total += parseFloat(item.price);
+      subtotal += parseFloat(item.price);
       return `
         <tr>
-          <td class="fw-600">${item.menuitem.title}</td>
+          <td class="fw-semibold">${item.menuitem.title}</td>
           <td>€${parseFloat(item.unit_price).toFixed(2)}</td>
-          <td>${item.quantity}</td>
-          <td class="fw-700">€${parseFloat(item.price).toFixed(2)}</td>
+          <td>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+              <span class="qty-value" id="qty-${item.id}">${item.quantity}</span>
+              <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
+          </td>
+          <td class="fw-bold">€${parseFloat(item.price).toFixed(2)}</td>
+          <td>
+            <button class="btn-delete-item" title="Entfernen"
+                    onclick="confirmDelete(${item.id}, '${item.menuitem.title.replace(/'/g, "\\'")}')">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </td>
         </tr>
       `;
     }).join('');
 
+    // Extra rows & total
+    let extraRows = '';
+    let total = subtotal;
+
+    if (deliveryMode === 'delivery') {
+      if (subtotal >= FREE_THRESHOLD) {
+        extraRows += `
+          <tr class="row-fee-free">
+            <td colspan="3" class="text-end pe-3">
+              <span class="fee-label"><i class="fa-solid fa-truck me-1"></i>Liefergebühren</span>
+            </td>
+            <td><span class="fee-amount">€${DELIVERY_FEE.toFixed(2)}</span></td>
+            <td></td>
+          </tr>`;
+      } else {
+        total += DELIVERY_FEE;
+        extraRows += `
+          <tr class="row-fee">
+            <td colspan="3" class="text-end pe-3">
+              <i class="fa-solid fa-truck me-1"></i>Liefergebühren
+            </td>
+            <td>€${DELIVERY_FEE.toFixed(2)}</td>
+            <td></td>
+          </tr>`;
+      }
+    } else {
+      const discount = subtotal * PICKUP_DISCOUNT;
+      total = subtotal - discount;
+      extraRows += `
+        <tr class="row-discount">
+          <td colspan="3" class="text-end pe-3">
+            <i class="fa-solid fa-store me-1"></i>Selbstabholer-Rabatt (5%)
+          </td>
+          <td>− €${discount.toFixed(2)}</td>
+          <td></td>
+        </tr>`;
+    }
+
     cc.innerHTML = `
+      <div id="deliveryBanner"></div>
       <div class="cart-card p-4">
+        <div class="mode-toggle mb-3">
+          <button id="btnDelivery" class="${deliveryMode === 'delivery' ? 'active' : ''}">
+            <i class="fa-solid fa-truck me-2"></i>Lieferung
+          </button>
+          <button id="btnPickup" class="${deliveryMode === 'pickup' ? 'active' : ''}">
+            <i class="fa-solid fa-store me-2"></i>Abholung
+          </button>
+        </div>
         <div class="table-responsive">
           <table class="table align-middle">
             <thead>
@@ -223,21 +440,29 @@
                 <th>Einzelpreis</th>
                 <th>Menge</th>
                 <th>Gesamt</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
             <tfoot>
+              ${extraRows}
               <tr class="total-row">
-                <td colspan="3" class="text-end pe-3">Gesamtbetrag:</td>
+                <td colspan="4" class="text-end pe-3">Gesamtbetrag:</td>
                 <td>€${total.toFixed(2)}</td>
+                <td></td>
               </tr>
             </tfoot>
           </table>
         </div>
-        <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
-          <button class="btn-clear" id="clearBtn">
-            <i class="fa-solid fa-trash me-2"></i>Warenkorb leeren
-          </button>
+        <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-2">
+          <div class="d-flex gap-2 flex-wrap">
+            <a href="/menu/" class="btn-add-more">
+              <i class="fa-solid fa-plus me-2"></i>Weitere Gerichte hinzufügen
+            </a>
+            <button class="btn-clear" id="clearBtn">
+              <i class="fa-solid fa-trash me-2"></i>Warenkorb leeren
+            </button>
+          </div>
           <button class="btn-order" id="orderBtn">
             <i class="fa-solid fa-check me-2"></i>Bestellung aufgeben (€${total.toFixed(2)})
           </button>
@@ -245,6 +470,18 @@
       </div>
     `;
 
+    renderBanner(subtotal, false);
+    const cartNavSpan = document.getElementById('cartTotal');
+    if (cartNavSpan) cartNavSpan.textContent = '€' + subtotal.toFixed(2);
+
+    document.getElementById('btnDelivery').addEventListener('click', () => {
+      deliveryMode = 'delivery';
+      renderCart(lastItems);
+    });
+    document.getElementById('btnPickup').addEventListener('click', () => {
+      deliveryMode = 'pickup';
+      renderCart(lastItems);
+    });
     document.getElementById('clearBtn').addEventListener('click', clearCart);
     document.getElementById('orderBtn').addEventListener('click', placeOrder);
   }
@@ -265,7 +502,7 @@
 
   // ── Clear cart ──
   function clearCart() {
-    if (!confirm('Warenkorb wirklich leeren?')) return;
+    if (!confirm('Warenkorb wirklich komplett leeren?')) return;
     fetch('/api/cart/menu-items', { method: 'DELETE', headers: authHeaders })
     .then(r => {
       if (r.ok) {
@@ -302,6 +539,9 @@
       btn.innerHTML = '<i class="fa-solid fa-check me-2"></i>Bestellung aufgeben';
     });
   }
+
+  window.confirmDelete = confirmDelete;
+  window.changeQty = changeQty;
 
   loadCart();
 })();
