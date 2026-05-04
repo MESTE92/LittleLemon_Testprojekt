@@ -15,7 +15,7 @@
 
 ## Über das Projekt
 
-**Little Lemon** ist eine vollständige Restaurantanwendung mit eigenem Backend (Django REST API) und einem maßgeschneiderten HTML/CSS/JS-Frontend. Gäste können die Speisekarte einsehen, Tische reservieren und nach dem Login Gerichte bestellen. Ein separates Staff-Portal ermöglicht Managern und dem Liefer-Team die vollständige Verwaltung von Bestellungen und Reservierungen.
+**Little Lemon** ist eine vollständige Restaurantanwendung mit eigenem Backend (Django REST API) und einem maßgeschneiderten HTML/CSS/JS-Frontend. Gäste können die Speisekarte ohne Login einsehen und Tische reservieren. Nach der Registrierung können Gerichte in den Warenkorb gelegt und bestellt werden — wahlweise mit Lieferung oder Selbstabholung. Ein separates Staff-Portal ermöglicht Managern und dem Liefer-Team die vollständige Verwaltung von Bestellungen und Reservierungen.
 
 ---
 
@@ -47,6 +47,14 @@
     <td><img src="Screenshots/Registration.png" alt="Registrierung" width="100%"/></td>
   </tr>
   <tr>
+    <td align="center"><strong>Warenkorb – Abholung mit Rabatt</strong></td>
+    <td align="center"><strong>Warenkorb – Kostenlose Lieferung</strong></td>
+  </tr>
+  <tr>
+    <td><img src="Screenshots/Cart_1.png" alt="Warenkorb Abholung" width="100%"/></td>
+    <td><img src="Screenshots/Cart_2.png" alt="Warenkorb Lieferung" width="100%"/></td>
+  </tr>
+  <tr>
     <td align="center" colspan="2"><strong>Staff-Dashboard</strong></td>
   </tr>
   <tr>
@@ -64,7 +72,13 @@
 - Konto registrieren
 
 ### Für eingeloggte Kunden
-- Gerichte in den Warenkorb legen
+- Gerichte in den Warenkorb legen — gleiches Gericht mehrfach hinzufügbar (Menge wird erhöht)
+- Warenkorb bearbeiten: Menge per `+` / `−` anpassen, einzelne Gerichte mit Bestätigung entfernen
+- **Lieferung oder Selbstabholung** wählen:
+  - 🚚 **Lieferung:** Liefergebühr €2,30 — entfällt automatisch ab einem Warenwert von €50,00 (rot durchgestrichen)
+  - 🏪 **Abholung:** Keine Liefergebühr + **5 % Selbstabholer-Rabatt** (grün ausgewiesen, vom Gesamtpreis abgezogen)
+- Live-Fortschrittsanzeige bis zur kostenlosen Lieferung im Warenkorb-Banner
+- **Cart-Gesamtsumme live in der Navbar** — aktualisiert sich sofort beim Hinzufügen oder Entfernen von Gerichten
 - Bestellungen aufgeben und den eigenen Bestellverlauf einsehen
 - Eigene Reservierungen verwalten
 
@@ -121,6 +135,12 @@ pipenv run python manage.py runserver
 
 Anschließend die App im Browser öffnen: **http://127.0.0.1:8000/**
 
+> **Im lokalen Netzwerk erreichbar** (z. B. für andere Geräte im WLAN):
+> ```bash
+> pipenv run python manage.py runserver 0.0.0.0:8000
+> ```
+> Dann unter `http://<deine-lokale-IP>:8000/` erreichbar.
+
 ---
 
 ## Benutzerrollen & Zugangsdaten (Testdaten)
@@ -169,14 +189,16 @@ Anschließend die App im Browser öffnen: **http://127.0.0.1:8000/**
 ### Warenkorb & Bestellungen (Auth erforderlich)
 | Methode | Endpunkt | Beschreibung |
 |---|---|---|
-| `GET/POST/DELETE` | `/api/cart/menu-items` | Warenkorb verwalten |
+| `GET/POST/DELETE` | `/api/cart/menu-items` | Warenkorb abrufen / Gericht hinzufügen (Menge erhöhen) / leeren |
+| `PATCH` | `/api/cart/menu-items/<id>` | Menge eines einzelnen Gerichts ändern |
+| `DELETE` | `/api/cart/menu-items/<id>` | Einzelnes Gericht entfernen |
 | `GET/POST` | `/api/orders` | Bestellungen abrufen / aufgeben |
 | `GET/PATCH/DELETE` | `/api/orders/<id>` | Einzelne Bestellung |
 
 ### Reservierungen
 | Methode | Endpunkt | Beschreibung |
 |---|---|---|
-| `POST` | `/api/reservations` | Reservierung erstellen (ohne Login) |
+| `POST` | `/api/reservations` | Reservierung erstellen (ohne Login möglich) |
 | `GET` | `/api/reservations/available-seats` | Freie Plätze prüfen |
 
 ### Verwaltung (Manager / Admin)
